@@ -79,6 +79,27 @@ jobs:
             Write-Host "::notice::Inbox says $($r.StatusCode) $($r.Content), allows $($r.Headers['Access-Control-Allow-Origin'])"
           } catch { Write-Host "::warning::Bug inbox check failed: $($_.Exception.Message)" }
 
+      - name: Check that the update address serves this build
+        run: |
+          # the address can lag a few minutes behind an upload. A problem here is a warning and never stops a release
+          $u = "https://raw.githubusercontent.com/NabekiaGames/Loud-Upstairs/main"
+          $lines = Get-Content version.txt | Where-Object { $_.Trim() }
+          $all = @("$(($lines[0].Trim() -split '\s+')[1]) index.html") + ($lines | Select-Object -Skip 1)
+          $bad = "not checked"
+          foreach ($try in 1..8) {
+            $bad = ""
+            try {
+              foreach ($l in @("$((Get-FileHash version.txt -Algorithm SHA256).Hash.ToLower()) version.txt") + $all) {
+                $want, $f = $l.Trim() -split '\s+'
+                Invoke-WebRequest "$u/$f" -OutFile served.tmp -TimeoutSec 30
+                if ((Get-FileHash served.tmp -Algorithm SHA256).Hash.ToLower() -ne $want) { $bad = "$f is different"; break }
+              }
+            } catch { $bad = $_.Exception.Message }
+            if (-not $bad) { break }
+            Start-Sleep 45
+          }
+          if ($bad) { Write-Host "::warning::Update address: $bad" } else { Write-Host "::notice::Update address serves all $($all.Count) files of build $env:BUILD" }
+
       - name: Put it on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
