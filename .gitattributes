@@ -1,0 +1,5 @@
+index.html -text
+version.txt -text
+sound/*.js -text -diff
+*.syso binary
+*.ico binary

@@ -1,0 +1,99 @@
+# Builds the Windows app whenever a new version of the game is uploaded,
+# checks that it opens on a real Windows machine, then puts it on the Releases page.
+name: Build Windows app
+on:
+  push:
+    branches: [main]
+    paths: [index.html, version.txt, "sound/**", "windows-app/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Check the game file
+        run: |
+          $lines = Get-Content version.txt | Where-Object { $_.Trim() }
+          $n, $sum = $lines[0].Trim() -split '\s+'
+          $all = @("$sum index.html") + ($lines | Select-Object -Skip 1)
+          foreach ($l in $all) {
+            $want, $f = $l.Trim() -split '\s+'
+            if ((Get-FileHash $f -Algorithm SHA256).Hash.ToLower() -ne $want) { throw "$f does not match version.txt" }
+          }
+          if ($all.Count -lt 30) { throw "Only $($all.Count) files are listed" }
+          if (-not (Select-String -Path index.html -Pattern "^\s*build:$n," -Quiet)) { throw "The build number in the game is not $n" }
+          "BUILD=$n" >> $env:GITHUB_ENV
+      - name: Build
+        run: |
+          New-Item -ItemType Directory windows-app/game | Out-Null
+          Copy-Item index.html, version.txt windows-app/game
+          Copy-Item sound windows-app/game/sound -Recurse
+          cd windows-app
+          go vet .
+          go build -trimpath -ldflags "-H windowsgui -s -w" -o ../Loud-Upstairs.exe .
+          if ($LASTEXITCODE) { throw "build failed" }
+          Get-Item ../Loud-Upstairs.exe | Select-Object Name, Length
+      - name: Open it and make sure the game appears
+        run: |
+          Start-Process ./Loud-Upstairs.exe -ArgumentList "--check" -Wait -RedirectStandardOutput check.txt
+          Get-Content check.txt
+          if (-not (Select-String check.txt -Pattern "^$env:BUILD " -Quiet)) { throw "wrong build prepared" }
+          Start-Process ./Loud-Upstairs.exe
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $w = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*Loud Upstairs*" }
+            if ($w) { "Window found: " + $w[0].MainWindowTitle; $ok = $true; break }
+          }
+          Start-Sleep 4
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$pwd/screen.png")
+          if (-not $ok) { throw "The game window did not open" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: screen.png
+          if-no-files-found: ignore
+      - name: Check that the bug inbox takes a report
+        shell: pwsh
+        run: |
+          # sends one report marked as a test, the same way the game does. A problem here is a warning and never stops a release
+          try {
+            $body = @{ id = [guid]::NewGuid().ToString(); build = 0; said = "Automatic check"; report = "Loud Upstairs bug report`nAutomatic check from GitHub"; test = $true } | ConvertTo-Json
+            $r = Invoke-WebRequest "https://loud-upstairs-bugs.nabekiagames.workers.dev/" -Method Post -ContentType "text/plain" -Headers @{ Origin = "null" } -Body $body -TimeoutSec 20
+            Write-Host "::notice::Inbox says $($r.StatusCode) $($r.Content), allows $($r.Headers['Access-Control-Allow-Origin'])"
+          } catch { Write-Host "::warning::Bug inbox check failed: $($_.Exception.Message)" }
+
+      - name: Put it on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-$env:BUILD"
+          # the notes are this build's part of the change log
+          $log = Get-Content CHANGELOG.md -Raw
+          $part = [regex]::Match($log, "(?ms)^## Test build $env:BUILD\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $part) { throw "CHANGELOG.md has no entry for build $env:BUILD" }
+          "## What's new`n`n$part`n`n## How to install`n`nDownload **Loud-Upstairs.exe** below and open it. If Windows warns you, click More info, then Run anyway. The game updates itself each time it opens." | Set-Content notes.md
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE) {
+            gh release create $tag Loud-Upstairs.exe --latest --title "Test build $env:BUILD" --notes-file notes.md
+          } else {
+            gh release upload $tag Loud-Upstairs.exe --clobber
+            gh release edit $tag --notes-file notes.md
+          }
+          exit $LASTEXITCODE
