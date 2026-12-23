@@ -2,6 +2,12 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 3 (December 22, 2026)
+
+- All the singing is humming now. The "ahh" is gone from every genre, the backing voices and the vocal solos.
+- Fixed tunes that jumped an octave in the middle, which made the voice and some instruments clash with the rest of the band.
+- Voices sit a little lower in the mix.
+
 ## Test build 2 (December 22, 2026)
 
 - New: Dot offers to help with your first song. She explains the five skills, shows you how to read your band, then goes through the song with you in six steps.

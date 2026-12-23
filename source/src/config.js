@@ -1,7 +1,7 @@
 // Things to change before sharing the game. No other code here.
 globalThis.LU = globalThis.LU||{};
 LU.config = {
-  build:2,   // goes up by one with every release; version.txt and the change log use the same number
+  build:3,   // goes up by one with every release; version.txt and the change log use the same number
   // Private bug inbox. The downloaded game can send to it. The web page may not, so there players copy the report instead.
   inbox:'https://loud-upstairs-bugs.nabekiagames.workers.dev/'
 };

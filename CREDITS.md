@@ -11,7 +11,7 @@ The notes in `sound/` were cut, trimmed, levelled and packed into MP3 files by `
 | Bass, electric guitar, archtop guitar, upright bass, saxophone, rock drums | Growlybass, Emilyguitar, Shinyguitar, Meatbass, Weresax and Big Rusty Drums by Karoryfer Samples, https://github.com/sfzinstruments | CC0 1.0 |
 | Steel-string guitar | Martin acoustic by Jeffrey Learman, from Discord SFZ GM Bank, https://github.com/sfzinstruments/Discord-SFZ-GM-Bank | CC0 |
 | Studio and brushed drums | Virtuosity Drums, https://github.com/sfzinstruments/virtuosity_drums | CC0 1.0 |
-| Voice | Legato Vocal Tutorial, https://github.com/sfzinstruments/legato_vocal_tutorial | CC0 1.0 |
+| Humming (made by `tools/hum.py`, using how this singer's pitch and loudness move) | Legato Vocal Tutorial, https://github.com/sfzinstruments/legato_vocal_tutorial | CC0 1.0 |
 | Brass, strings, woodwind | VSCO 2 Community Edition by Versilian Studios, https://github.com/sgossner/VSCO-2-CE | CC0 1.0 |
 | Upright piano, mallets, harmonica, reeds, banjo part, hand percussion | Versilian Community Sample Library, https://github.com/sgossner/VCSL | CC0 1.0 |
 | Electronic drums | Sonic Pi sample set (originals from freesound.org), https://github.com/sonic-pi-net/sonic-pi | CC0 1.0, as stated in its samples README |

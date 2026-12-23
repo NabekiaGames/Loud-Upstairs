@@ -106,7 +106,7 @@ inst('mutetpt',L(V+'Brass/Trumpet/harmonM-sus/*.wav'),3.2,(1,2.9),step=3); inst(
 R=C+'Aerophones/Reed Aerophones/Tenor Saxophone/'; inst('tenor',L(R+'Vibrato/*.wav'),3.6,(1.2,3.2),step=3); inst('tenorshort',L(R+'Staccato/*_vl2_*.wav'),.6,step=3); inst('alto',[(f,0) for f in glob.glob(Z+'karoryfer.weresax/Samples/alto/*_f_rr1_dnm.wav')],3,(1,2.7),step=3)
 inst('clarinet',L(V+'Woodwinds/Clarinet/susLong/*.wav'),3.4,(1,3),step=3); inst('flute',L(V+'Woodwinds/Flute/susvib/*_1.wav'),3.2,(1,2.9),step=3); inst('fiddle',L(V+'Strings/Solo Violin/Arco Vib/*_f.wav'),3.4,(1,3),step=3)
 inst('violins',L(V+'Strings/Violin Section/susVib/*_v1*.wav'),4.6,(1.3,4.2),step=4); inst('lowstr',L(V+'Strings/Cello Section/susvib/*_v1_*.wav'),4.6,(1.3,4.2),step=4); inst('stringshort',L(V+'Strings/Violin Section/Spic/*_rr1.wav') or L(V+'Strings/Violin Section/Spic/*.wav'),.5,step=4)
-O=Z+'legato_vocal_tutorial/Samples/'; vo=glob.glob(O+'vowel_sustain/a/*rr[12].wav') or glob.glob(O+'vowel_sustain/a/*.wav'); inst('voice',[(f,0) for f in sorted(vo)],3.4,(1,3),step=2,rr=2); inst('voiceshort',[(f,0) for f in sorted(glob.glob(O+'vowel_short/a/*_rr[12].wav'))],.5,step=2,rr=2)
+# the hums are made by tools/hum.py
 # ---------- drums
 B=Z+'karoryfer.big-rusty-drums/Samples/'
 def rusty(name,path,stem,mics,vls,length,rrs=(1,2,3),gain=1,ext='flac'): drum('rock',name,[[[(f'{B}{path}/{m}/{stem}_vl{v}_rr{r}.{ext}',l) for m,l in mics] for r in rrs if os.path.exists(f'{B}{path}/{mics[0][0]}/{stem}_vl{v}_rr{r}.{ext}')] for v in vls],length,gain)
