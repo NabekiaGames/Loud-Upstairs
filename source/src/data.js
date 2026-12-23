@@ -560,6 +560,8 @@ const fanTitles = ['Neighbours Complain','Neighbours Complain Politely','Known o
 const tips = [
   'Drag a tired musician onto the sofa. They get energy back much faster there.',
   'Match the genre and the topic. A big grin means a perfect match.',
+  'The first instruments in a line-up count a little more than the last ones.',
+  'Icons under an instrument show which skills it uses. Compare those numbers before you choose.',
   'Each musician is best at different things. Pick players whose strong stats fit the instrument.',
   'Put someone on an instrument between songs to jam. Jamming earns inspiration.',
   'A solo costs 30 inspiration and 1 energy. Keep the meter in the green for big points.',

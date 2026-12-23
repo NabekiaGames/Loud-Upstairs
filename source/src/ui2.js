@@ -37,6 +37,32 @@ function theEnd(){ const s = E().state, best = s.catalog.slice().sort((a,b)=>b.s
     kids:[h('div.facts',null,f(clock(s.story.end||s.time),'Time played'),f(LU.fmt(s.stats.songs),'Songs'),f(LU.fmt(s.number1s),'Number 1 hits'),f(LU.fmt(s.best),'Best score')),best&&h('p',null,'Your biggest song: "'+best.title+'"'),h('p.note',null,'The charts go on. So can you: there is always another city, and the other labels are still getting better.')],
     buttons:[{label:'Keep playing',cls:'big mint',cancel:true,fn:()=>E().sceneDone()}]}); confetti($('dialog')); }
 
+// ---------- first time ----------
+// Dot explains the skills, then talks the player through one song. She never says who to pick.
+const SKILL = {lyr:'The words. What the song says.',cre:'Fresh ideas. What makes it surprising.',mel:'The tune you can\'t stop humming.',rhy:'The beat. What makes people move.',pol:'How clean and finished it sounds.'};
+const sk = s => h('span.sk',null,K.stat(s,22),LU.stat(s).name);
+U.lesson = () => E()&&E().state&&(E().state.seenTips||{}).lesson==='on';
+let look = 0;
+U.openLesson = (page,only) => { const s = E().state; if(!only&&page===0) s.seenTips.lesson = 'done'; const crew = s.musicians.filter(m=>m.active), stop = () => { s.seenTips.lesson = 'done'; closePanel(); };
+  const def = {id:'lesson',section:'menu',title:['Your first time?','What people are good at','Meet your band'][page],icon:dot(46),cls:'wide lesson',back:only&&page===1?()=>K.openMenu():page>1||(!only&&page===1)?()=>U.openLesson(page-1,only):null,
+    render(b,f){
+      if(page===0){ put(b,[h('div.dotsay',null,dot(110),h('div',null,h('p',null,'Want a hand with your first song? I\'ll go through it with you, one step at a time.'),h('p',null,'You make all the choices. There are no wrong ones, and trying things out is how you learn who is good at what.')))]);
+        put(f,[btn('I\'ve done this before',{cls:'white',fn:stop}),btn('Show me how',{cls:'big green',fn:()=>U.openLesson(1)})]); return; }
+      if(page===1){ put(b,[h('p.note.left',null,'A song is made of five skills. Everybody in the band has all five, but nobody is good at everything.'),h('div.skills',null,LU.STATS.map(x=>h('div.skill',{style:`--c:${x.color}`},K.stat(x.id,44),h('div',null,h('b',null,x.name),h('p',null,SKILL[x.id])),h('div.usedby',null,h('small',null,'Used by'),h('span',null,D().instruments.filter(i=>i.stats.includes(x.id)).map(i=>h('i',{title:i.name},item(i.id,30))))))))]);
+        put(f,[btn('Meet your band',{cls:'big green',fn:()=>U.openLesson(2,only)})]); return; }
+      const m = crew[look%crew.length]||s.musicians[0]; put(b,[h('p.note.left',null,'Tap a face to see what each person can do.'),h('div.tabs',{role:'group','aria-label':'Band'},crew.map((x,i)=>h('button',{class:x===m?'on':'','data-k':'l'+i,'aria-label':x.name,'aria-pressed':x===m?'true':'false',onclick:()=>{ look = i; K.draw(); }},K.bust(x,58)))),
+        h('div.meet',null,h('div.musr',null,h('b.cname',null,m.name),h('p.goodat',null,'Best at ',K.goodAt(m)),K.statRows(m,K.topStat(crew)),h('div.eline',null,ic('bolt',22),K.pips(m))),
+          h('ul.read',null,h('li',null,h('b',null,'The big number'),' is how good they are right now.'),h('li',null,h('b',null,'The longest bars'),' are what they do best.'),h('li',null,h('b',null,'The striped part'),' is how much better they can get. The small number is their limit.'),h('li',null,h('b',null,'The green blocks'),' are energy. Every job uses some, and tired people score less.')))]);
+      put(f,[only?btn('Got it',{cls:'big green',fn:()=>closePanel()}):btn('Start my first song',{cls:'big green pulse',fn:()=>{ s.seenTips.lesson = 'on'; closePanel(true); U.openGenrePicker(); }})]); } };
+  if(!def.back) delete def.back; look = page===2?look:0; openPanel(def); };
+const COACH = {
+  1:()=>['Pick any genre you like, then any topic. A question mark means you haven\'t tried that pair yet. Once you have, its face shows how well the two go together.'],
+  2:()=>['The writer gives the song its ',sk('lyr'),' and ',sk('cre'),'. Look at those two numbers next to each person, then tap whoever you want.'],
+  3:()=>['Each instrument uses the two skills shown under it. Tap an instrument, compare the numbers below, then tap a player. Empty spots are fine.'],
+  5:()=>['Mixing is the last job. It only adds ',sk('pol'),', so that is the number to look at. Anyone with energy left can do it.'],
+  6:()=>['The bars show what your song is made of. A short bar is something to try differently next time: another player, or another instrument. Now give it a name!']};
+U.coach = n => U.lesson() ? h('div.coach',null,dot(62),h('div',null,h('small',null,'Step '+n+' of 6'),h('p',null,COACH[n]()))) : null;
+
 // ---------- goals: story and challenges ----------
 let tab = 'story';
 const cityHint = m => m.hint;

@@ -21,8 +21,8 @@ const B = {
   start:{genres:5,themes:7}, extra:{genres:10,themes:20},   // what each new game deals out: open at the start, and for sale
   style:{genres:[600,1.85],themes:[200,1.4]},                // first price, and how much dearer each next one gets
   eco:2,                                 // money scale of a save; older saves are converted in load()
-  R0:1450, Rc:6, Rq:2.5,                  // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
-  labK:.07, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
+  R0:1450, Rc:6, Rq:2.45,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
+  labK:.062, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
   trend:240, swap:45, maxActive:6, maxBand:12
@@ -110,7 +110,7 @@ function blank(){
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
     song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
-    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, labLv:{}, story:newStory(true)};
+    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, labLv:{}, story:newStory(true)};
 }
 const shuffled = l => { const a = l.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 // Each new game is dealt its own styles: a few open at once, some for sale in the store, the rest sit this game out.
@@ -174,7 +174,7 @@ function load(json){
     for(const k of ['time','coins','fans','insp','drinks','best','number1s','avgSong','avgFans','avgPts','tries','royAcc','royClk','rivalClk','chSeq'])
       S[k] = o[k]==null ? b[k] : cap(fin(o[k],b[k]));
     for(const k of ['coins','fans','insp','drinks','number1s','tries','chSeq']) S[k] = Math.floor(S[k]);
-    S.rt = o.rt==null ? S.time : cap(o.rt); S.act = S.time; S.miss = clamp(fin(o.miss),0,1e6); S.story = fixStory(o.story)||newStory(true);
+    S.rt = o.rt==null ? S.time : cap(o.rt); S.act = S.time; S.miss = clamp(fin(o.miss),0,1e6); for(const i of Object.keys(obj(o.usual))) if(instr(i)&&typeof o.usual[i]==='string') S.usual[i] = o.usual[i]; S.story = fixStory(o.story)||newStory(true);
     S.level = clamp(Math.floor(fin(o.level,1)),1,1e9); S.city = clamp(Math.floor(fin(o.city,0)),0,1e9);
     S.soloLevel = clamp(Math.floor(fin(o.soloLevel,1)),1,1e9); S.swapLeft = clamp(fin(o.swapLeft),0,B.swap); S.lastRank = clamp(fin(o.lastRank,11),1,11);
     for(const k of SIDS) S.avgStat[k] = Math.max(8,cap(fin(obj(o.avgStat)[k],b.avgStat[k])));
@@ -260,7 +260,7 @@ function setBand(b){
     const m = mus(id), w = whyTired(m); if(w) return no(w);
     if(seen.has(id)) return no(`${m.name} can only play one thing at a time.`); seen.add(id);
   }
-  s.band = Object.fromEntries(list);
+  s.band = Object.fromEntries(list); Object.assign(S.usual,s.band);
   for(const [i,id] of list){
     for(const o of S.musicians) if(o.id!==id&&o.st.kind==='jam'&&o.st.spot===i) setSt(o);
     const m = mus(id); spend(m,1); setSt(m,'play',i,B.recT);

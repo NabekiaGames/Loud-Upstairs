@@ -2,6 +2,15 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 2 (December 22, 2026)
+
+- New: Dot offers to help with your first song. She explains the five skills, shows you how to read your band, then goes through the song with you in six steps.
+- You choose everything now. The game no longer picks the genre, topic, writer, players or mixer for you, and nobody is marked as the best.
+- Each job says which skills it uses, so you can compare the numbers yourself.
+- After your first song, "Same as last time" brings back the line-up you chose before.
+- How to play has a page about the five skills, and can start Dot's help again.
+- Rival labels are slightly easier to keep up with, now that you pick people yourself.
+
 ## Test build 1 (December 22, 2026)
 
 - The first test version.

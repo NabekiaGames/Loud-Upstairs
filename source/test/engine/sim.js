@@ -7,6 +7,8 @@ const pick = a => a[Math.floor(R()*a.length)];
 const DEF = {think:14, combo:'smart', line:'best', train:1, items:1, hire:1, jam:1, solo:.65, claim:1, drink:1, rest:1};
 const BOTS = {
   sensible:{}, 
+  // picks people by comparing the two numbers on the screen, one instrument after another, and thinks a bit longer
+  byeye:{think:24,line:'eye',solo:.55}, starter:{think:30,line:'eye',solo:.45,combo:'explore'},
   careless:{think:25,combo:'random',line:'random',solo:.45,buy:'random',rest:0,jam:0},
   nobuy:{train:0,items:0,hire:0},
   jamonly:{songs:0},
@@ -22,6 +24,7 @@ function choose(o){
   if(o.combo==='random') return pick(all);
   const si = E.storyInfo(); if(!si.fin&&o.story!==0){ const G = E.state.story, gm = si.missions.find(m=>m.kind==='genres'&&!m.done), gig = si.missions.find(m=>m.kind==='gig'&&!m.locked);
     for(const x of all){ if(gm&&!G.used.includes(x.g)) x.v *= 1.25; if(gig&&G.gig&&G.gig.genres.includes(x.g)) x.v *= .1; } }
+  if(o.combo==='explore'&&R()<.35) return pick(all);
   if(o.combo==='one') return all.find(x=>D.match(x.g,x.t)===3);
   return all.reduce((a,b)=>b.v>a.v?b:a);
 }
@@ -76,15 +79,16 @@ function play(name,hours,seed){
     const c = choose(o); let r = E.startSong(c.g,c.t); if(!r.ok) throw Error(r.why);
     let n = 0; const until = f => { let k = 0; while(!f()){ people(o); wait(2); if(++k>200){ M.stall++; return; } } };
     const rand = () => { const l = s.musicians.filter(m=>m.active&&m.energy>=1&&['idle','jam','rest'].includes(m.st.kind)); return l.length?pick(l).id:null; };
+    const eye = (st,no) => { const l = s.musicians.filter(m=>m.active&&m.energy>=1&&['idle','jam','rest'].includes(m.st.kind)&&!no.includes(m.id)); return l.length?l.reduce((a,m)=>st.reduce((x,k)=>x+m.stats[k],0)>st.reduce((x,k)=>x+a.stats[k],0)?m:a).id:null; };
     const job = f => until(()=>{ const id = o.line==='random'?rand():f(); return id; });
-    job(E.bestWriter); r = E.setWriter(o.line==='random'?rand():E.bestWriter()); if(!r.ok) M.stall++;
+    job(E.bestWriter); r = E.setWriter(o.line==='random'?rand():o.line==='eye'?eye(['lyr','cre'],[]):E.bestWriter()); if(!r.ok) M.stall++;
     until(()=>s.song.phase==='pickBand'); wait(o.think*.15);
-    let band; until(()=>{ if(o.line!=='random'){ band = E.bestBand(); return Object.keys(band).length>=Math.min(4,s.musicians.filter(m=>m.active&&m.st.kind!=='train').length)||n++>8; }
+    let band; until(()=>{ if(o.line==='eye'){ band = {}; for(const i of D.genres.find(g=>g.id===c.g).slots){ const id = eye(D.instruments.find(x=>x.id===i).stats,Object.values(band)); if(id) band[i] = id; } return Object.keys(band).length>=Math.min(4,s.musicians.filter(m=>m.active&&m.st.kind!=='train').length)||n++>8; } if(o.line!=='random'){ band = E.bestBand(); return Object.keys(band).length>=Math.min(4,s.musicians.filter(m=>m.active&&m.st.kind!=='train').length)||n++>8; }
       const l = s.musicians.filter(m=>m.active&&m.energy>=1&&['idle','jam','rest'].includes(m.st.kind)), sl = D.genres.find(g=>g.id===c.g).slots; band = {}; l.forEach((m,i)=>band[sl[i]]=m.id); return l.length>1||n++>8&&l.length; });
     r = E.setBand(band); if(!r.ok) throw Error(name+' '+r.why);
     const ids = Object.values(band); wait(2);
     while(s.song.phase==='record'){ if(o.solo){ const id = ids.find(i=>E.canSolo(i).ok); if(id){ E.soloStart(id); E.soloEnd({hit:LU.clamp(o.solo+R()*.3-.15,0,1)}); } } people({...o,jam:0}); wait(2); }
-    job(E.bestMixer); wait(o.think*.1); r = E.setMixer(o.line==='random'?rand():E.bestMixer()); if(!r.ok) M.stall++;
+    job(E.bestMixer); wait(o.think*.1); r = E.setMixer(o.line==='random'?rand():o.line==='eye'?eye(['pol'],[]):E.bestMixer()); if(!r.ok) M.stall++;
     until(()=>s.song.phase==='name'); wait(o.think*.2);
     r = E.release(''); if(!r.ok) throw Error(r.why); const q = r.result;
     if(q.rank&&!M.top10) M.top10 = s.time; if(q.rank===1&&!M.one) M.one = s.time; M.ranks.push(q.rank||11);

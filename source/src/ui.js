@@ -157,11 +157,10 @@ function action(g,w){ const box = $('action'); let sig = '';
   if(w) sig = 'w'+g.phase;
   if(list) sig = 's'+list.map(x=>x.m.id+x.ok+x.used+x.why).join()+soloPick;
   if(sig===actSig||(holding&&sig)) return; actSig = sig; wipe(box); if(w){ box.append(h('button.btn.big.prompt',{onclick:()=>w.open()},item(g.phase==='name'?'record':'band',38),h('span',null,w.label))); return; }
-  if(!list||!list.length) return; const best = list.find(x=>x.ok&&x.m.id===soloPick)||list.filter(x=>x.ok).sort((a,b)=>soloScore(b)-soloScore(a))[0], one = best||list.find(x=>!x.used)||list[0], all = list.every(x=>x.used);
+  if(!list||!list.length) return; const best = list.find(x=>x.ok&&x.m.id===soloPick)||list.find(x=>x.ok), one = best||list.find(x=>!x.used)||list[0], all = list.every(x=>x.used);
   if(all) return void box.append(h('div.soloed',null,ic('check',22),'Everyone has had a solo'));
   put(box,[h('div.solodock',null,h('button.btn.big.solo',{class:best?'pulse':'','aria-disabled':best?null:'true',onclick:()=>best?startSolo(best.m,best.i):(sfx('error'),U.toast(one.why,'bad'))},bust(one.m,52),h('span',null,'Solo!'),h('small',null,item('insp',22),'30')),
     list.length>1&&h('div.who',{style:`--n:${list.length>4?3:2}`,role:'group','aria-label':'Who plays the solo'},list.map(x=>h('button',{class:(x===one?'on ':'')+(x.ok?'':'off'),'aria-pressed':x===one?'true':'false','aria-label':x.m.name+(x.used?', done':x.ok?'':', '+x.why),onclick:()=>{ if(!x.ok){ sfx('error'); return U.toast(x.used?x.m.name+' already had a solo':x.why,'bad'); } soloPick = x.m.id; actSig = ''; slow(); }},bust(x.m,40),x.used&&h('i.tick',null,ic('check',14))))))]); }
-const soloScore = x => inst(x.i).stats.reduce((a,s)=>a+(x.m.stats[s]||0),0);
 
 // ---------- Dot's hints ----------
 let tip = null, tipWait = 0;
@@ -169,9 +168,10 @@ function hideGuide(){ if(tip){ wipe($('guide')); if(tip.glow) cls(tip.glow,'puls
 function guide(s,g,w,ready,afford){
   if(panel||dlg||solo||U.sceneOn()||!$('title').hidden) return hideGuide();
   const songs = (s.stats||{}).songs||0, first = songs===0, tired = s.musicians.some(m=>m.active&&m.energy<4&&m.st.kind==='idle');
-  const T = [['start',first&&!g,'Tap Record and make some noise!',hud.n_record,true],
-    ['watch',first&&g&&g.phase==='write'&&g.writer,'Every pop is a point for the song. Now we wait a few seconds.'],
-    ['solo',g&&g.phase==='record'&&s.insp>=30&&g.left<g.total-2,'Tap Solo! It gives a big boost.'],
+  const T = [['start',first&&!g,U.lesson()?'Ready when you are. Tap Record and we\'ll make your first song.':'Tap Record and make some noise!',hud.n_record,true],
+    ['watch',first&&g&&g.phase==='write'&&g.writer,U.lesson()?'See the little icons popping up? Each one is a point for that skill. They all add up on the song\'s board.':'Every pop is a point for the song. Now we wait a few seconds.'],
+    ['solo',g&&g.phase==='record'&&s.insp>=30&&g.left<g.total-2,U.lesson()?'Step 4 of 6. Tap a small face to choose who shows off, then tap Solo. Keep tapping to hold the light in the green.':'Tap Solo! It gives a big boost.'],
+    ['after',!g&&songs===1&&s.seenTips.lesson==='done','That\'s your first song! Next time, put different people in different places and see which numbers grow.',hud.n_band],
     ['claim',!g&&(s.challenges||[]).some(c=>c.done),'You finished a challenge. Go grab the prize.',hud.n_chal], ['shop',!g&&songs>0&&afford,'You can afford something in the Store. Better gear, better songs.',hud.n_store],
     ['rest',!g&&songs>0&&tired,'Somebody looks sleepy. Drag them onto the sofa.'], ['jam',!g&&songs>1&&s.insp<30,'Drag someone onto an instrument. Jamming earns inspiration for solos.'],
     ['limits',!g&&songs>5&&s.musicians.filter(m=>m.active&&atLimit(m)>=2).length>=2,'Some of the band can\'t get much better. Hold auditions: new people have higher limits.',hud.n_band], ['train',!g&&songs>2,'Train makes your players better. Try it between songs.',hud.n_train]];
@@ -185,63 +185,66 @@ function guide(s,g,w,ready,afford){
 // ---------- making a song ----------
 let choice = {g:null,t:null};
 U.openGenrePicker = () => { const g = E.state.song; if(g){ const w = waiting(); return w?w.open():openSong(); }
-  const gi = E.genreInfo().filter(x=>x.open), r = (E.state.recent||[]); if(!gi.some(x=>id(x.genre)===choice.g)) choice.g = id((gi.find(x=>x.hot)||gi[0]).genre);
-  choice.t = bestTheme(choice.g); choice.mine = false; openPick(); };
-function bestTheme(g){ const ts = E.themeInfo(g).filter(x=>x.open), v = x => (x.recent?-3:0)+(x.tier==null?1.6:x.tier); return id(ts.slice().sort((a,b)=>v(b)-v(a))[0]?.theme); }
+  choice = {g:null,t:null}; openPick(); };
 function openPick(){ openPanel({id:'pick',section:'record',title:'New song',icon:item('record',44),cls:'wide',
   sig:()=>JSON.stringify([choice,E.state.trend&&E.state.trend.hot,E.state.level]),
-  render(b,f){ const gi = E.genreInfo(), ti = E.themeInfo(choice.g), more = kind => { const n = (E.state.forSale[kind]||[]).length; return n?h('button.gmore',{'data-k':'more'+kind,onclick:()=>openStore('styles')},item('store',26),h('span',null,n+' more in the Store')):null; };
+  render(b,f){ const gi = E.genreInfo(), ti = E.themeInfo(choice.g), both = choice.g&&choice.t, more = kind => { const n = (E.state.forSale[kind]||[]).length; return n?h('button.gmore',{'data-k':'more'+kind,onclick:()=>openStore('styles')},item('store',26),h('span',null,n+' more in the Store')):null; };
     b.classList.add('split');
-    put(b,[strip('pick','Pick a genre and a topic. A big grin means they fit.'),
-      h('div.cols',null,h('div.col',null,h('h3',null,'Genre'),h('div.grid.genres',{'data-scroll':'g'},gi.filter(x=>x.open).map(x=>{ const g = genre(x.genre), on = g.id===choice.g; return h('button.gcard',{class:on?'on':'','data-k':'g'+g.id,'aria-pressed':on?'true':'false',style:`--c:${family(g.family).color}`,onclick:()=>{ choice.g = g.id; if(!choice.mine) choice.t = bestTheme(g.id); draw(); }},h('span',null,g.name),x.hot&&h('em.flag.hot',null,ic('hot',18),'Hot'),x.cold&&h('em.flag.cold',null,ic('cold',16),'Cold')); }),
+    put(b,[U.coach(1)||strip('pick','Pick a genre and a topic. A big grin means they fit.'),
+      h('div.cols',null,h('div.col',null,h('h3',null,'Genre'),h('div.grid.genres',{'data-scroll':'g'},gi.filter(x=>x.open).map(x=>{ const g = genre(x.genre), on = g.id===choice.g; return h('button.gcard',{class:on?'on':'','data-k':'g'+g.id,'aria-pressed':on?'true':'false',style:`--c:${family(g.family).color}`,onclick:()=>{ choice.g = g.id; draw(); }},h('span',null,g.name),x.hot&&h('em.flag.hot',null,ic('hot',18),'Hot'),x.cold&&h('em.flag.cold',null,ic('cold',16),'Cold')); }),
            more('genres'))),
-        h('div.col',null,h('h3',null,'Topic'),h('div.grid.themes',{'data-scroll':'t'},ti.filter(x=>x.open).map(x=>{ const t = theme(x.theme), on = t.id===choice.t; return h('button.tcard',{class:on?'on':'','data-k':'t'+t.id,'aria-pressed':on?'true':'false',onclick:()=>{ choice.t = t.id; choice.mine = true; draw(); }},face(x.tier,32),h('span',null,t.name),x.recent&&h('em.flag.again',{title:'You did this lately',role:'img','aria-label':'You did this lately'},ic('again',18))); }),
+        h('div.col',null,h('h3',null,'Topic'),h('div.grid.themes',{'data-scroll':'t'},ti.filter(x=>x.open).map(x=>{ const t = theme(x.theme), on = t.id===choice.t; return h('button.tcard',{class:on?'on':'','data-k':'t'+t.id,'aria-pressed':on?'true':'false',onclick:()=>{ choice.t = t.id; draw(); }},face(x.tier,32),h('span',null,t.name),x.recent&&h('em.flag.again',{title:'You did this lately',role:'img','aria-label':'You did this lately'},ic('again',18))); }),
            more('themes'))))]);
     const t = ti.find(x=>id(x.theme)===choice.t)||{}, gx = gi.find(x=>id(x.genre)===choice.g)||{};
-    put(f,[h('div.sum',null,face(t.tier,44),h('p',null,h('b',null,genre(choice.g).name+' + '+theme(choice.t).name),h('small',null,t.recent?'You did this lately. Fans get bored of repeats.':gx.cold?'Out of fashion right now':t.tier==null?'New pair. Try it to find out!':FACES[t.tier]+(gx.hot?', and hot right now':'')))),
-      btn('Next',{cls:'big white',k:'go',fn:()=>openWriter(choice.g,choice.t)})]); } }); }
+    put(f,[h('div.sum',null,face(both?t.tier:null,44),h('p',null,h('b',null,(choice.g?genre(choice.g).name:'Any genre')+' + '+(choice.t?theme(choice.t).name:'any topic')),h('small',null,!both?(choice.g?'Now pick a topic':choice.t?'Now pick a genre':'Whatever you feel like'):t.recent?'You did this lately. Fans get bored of repeats.':gx.cold?'Out of fashion right now':t.tier==null?'New pair. Try it to find out!':FACES[t.tier]+(gx.hot?', and hot right now':'')))),
+      btn('Next',{cls:'big white',k:'go',why:both?'':choice.g?'Pick a topic first.':choice.t?'Pick a genre first.':'Pick a genre and a topic first.',fn:()=>openWriter(choice.g,choice.t)})]); } }); }
 const JOB = {idle:'Free',rest:'Resting',jam:'Jamming',write:'Writing',play:'Recording',mix:'Mixing',train:'Training'};
 function whyNot(m){ if(m.st.kind==='train') return `${m.name} is training`; if(['write','play','mix'].includes(m.st.kind)) return `${m.name} is busy`; if(m.energy<1) return `${m.name} is out of energy`; return ''; }
 const actives = () => E.state.musicians.filter(m=>m.active);
 const drinkBtn = m => E.state.drinks>0 ? btn('Drink',{cls:'small mint',k:'dr'+m.id,icon:item('drink',22),aria:'Give '+m.name+' a drink',fn:e=>{ e.stopPropagation(); if(act(ask(E.drink,m.id),'drink')) draw(); }}) : null;
-// One list used for both the writer and the mixer.
-function people(b,stats,sel,choose,best){ const v = m => stats.reduce((a,s)=>a+(m.stats[s]||0),0);
-  b.append(h('div.people',null,actives().sort((x,y)=>v(y)-v(x)).map(m=>{ const why = whyNot(m); return h('div.pwrap',null,h('button.person',{class:(m.id===sel?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':m.id===sel?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } choose(m.id); draw(); }},
-    bust(m,66),h('span.pinfo',null,h('b',null,m.name),h('span.pst',null,[...new Set(stats)].map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,why.replace(m.name+' is ','').replace(/^./,c=>c.toUpperCase())):pips(m)),m.id===best&&h('em.best',null,'Best')),m.energy<1&&drinkBtn(m)); }))); }
+// Which skills a job uses, in words, so the player can compare the numbers and decide.
+const uses = (what,stats) => { const l = [...new Set(stats)]; return h('h3.uses',null,h('span',null,what+' uses '),l.map((s,i)=>[i?h('span',null,' and '):null,h('span.sk',null,stat(s,24),LU.stat(s).name)])); };
+// One list used for both the writer and the mixer. Always in the same order, so nobody is pushed forward.
+function people(b,stats,sel,choose){
+  b.append(h('div.people',null,actives().map(m=>{ const why = whyNot(m); return h('div.pwrap',null,h('button.person',{class:(m.id===sel?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':m.id===sel?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } choose(m.id); draw(); }},
+    bust(m,66),h('span.pinfo',null,h('b',null,m.name),h('span.pst',null,[...new Set(stats)].map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,why.replace(m.name+' is ','').replace(/^./,c=>c.toUpperCase())):pips(m))),m.energy<1&&drinkBtn(m)); }))); }
+const pickOne = () => actives().some(m=>!whyNot(m)) ? 'Tap a person first.' : 'Everyone is too tired or busy. Give them a rest first.';
 const peopleSig = () => actives().map(m=>[m.id,Math.floor(m.energy),m.st.kind]).join()+E.state.drinks;
-function openWriter(g,t){ let best = id(ask(E.bestWriter)); if(!mus(best)) best = id(actives().filter(m=>!whyNot(m)).sort((a,b)=>b.stats.lyr+b.stats.cre-a.stats.lyr-a.stats.cre)[0]); let sel = best; const has = !!E.state.song;
+function openWriter(g,t){ let sel = null; const has = !!E.state.song;
   openPanel({id:'writer',section:'record',title:'Who writes it?',icon:item('desk',44),back:has?null:openPick,wait:has,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[strip('writer','I picked your best writer. One tap and they start.')]); people(b,['lyr','cre'],sel,x=>sel = x,best);
-      f.append(btn('Start writing',{cls:'big white',k:'go',why:sel?'':'Everyone is too tired or busy. Give them a rest first.',fn:()=>{ if(!E.state.song&&!act(ask(E.startSong,g,t))) return; if(!act(ask(E.setWriter,sel),'phase')){ slow(); return; } learn('pick'); learn('writer'); closePanel(true); }})); } }); }
-function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.genre); let band = {...(ask(E.bestBand)||{})}; if(band.band) band = {...band.band}; for(const k in band){ band[k] = id(band[k]); if(!mus(band[k])) delete band[k]; }
-  const owned = i => !E.state.items||E.state.items[i]>0; let slot = (actives().some(m=>!whyNot(m)&&!Object.values(band).includes(m.id))&&G.slots.find(i=>owned(i)&&!band[i]))||G.slots[0];
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(2)||strip('writer','Look at the two numbers next to each person. Who should write this one?'),uses('Writing',['lyr','cre'])]); people(b,['lyr','cre'],sel,x=>sel = x);
+      f.append(btn('Start writing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(!E.state.song&&!act(ask(E.startSong,g,t))) return; if(!act(ask(E.setWriter,sel),'phase')){ slow(); return; } learn('pick'); learn('writer'); closePanel(true); }})); } }); }
+function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.genre); let band = {};
+  const owned = i => !E.state.items||E.state.items[i]>0; let slot = G.slots.find(owned)||G.slots[0];
+  // Who played what last time: the player's own choice, not ours
+  const usual = () => { const o = {}, u = E.state.usual||{}; for(const i of G.slots) if(owned(i)&&mus(u[i])&&mus(u[i]).active&&!whyNot(mus(u[i]))&&!Object.values(o).includes(u[i])) o[i] = u[i]; return o; };
   openPanel({id:'line',section:'band',title:'Line-up',icon:item('band',44),cls:'wide',wait:true,sig:peopleSig,
     render(b,f){ for(const k in band) if(whyNot(mus(band[k]))) delete band[k]; const need = inst(slot).stats, v = (m,i) => inst(i).stats.reduce((a,s)=>a+(m.stats[s]||0),0);
-      put(b,[strip('line','Best players are already in place. Just hit Record!'),
+      put(b,[U.coach(3)||strip('line','Tap an instrument, then tap who plays it.'),
         h('div.slots',null,G.slots.map(i=>{ const m = mus(band[i]), I2 = inst(i), ok = owned(i); return h('button.slot',{class:(i===slot?'on ':'')+(m?'':'none ')+(ok?'':'shut'),'data-k':'s'+i,'aria-pressed':i===slot?'true':'false','aria-label':I2.name+', '+(m?m.name:ok?'empty':'not owned'),onclick:()=>{ if(!ok){ sfx('error'); return U.toast(`You don't own ${I2.name.toLowerCase()} yet. Look in the Store.`,'bad'); } slot = i; draw(); }},
             h('span.stop',null,item(i,38),h('b',null,I2.name)),m?bust(m,62):h('span.hole',null,ok?ic('plus',28):ic('lock',26)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name:ok?'Empty':'Not owned')); })),
-        h('h3',null,'Tap a player for ',inst(slot).name.toLowerCase()),
-        h('div.tray',{'data-scroll':'tray'},actives().sort((x,y)=>v(y,slot)-v(x,slot)).map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; } draw(); }},
+        uses(inst(slot).name,need),
+        h('div.tray',{'data-scroll':'tray'},actives().map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; if(!was) slot = G.slots.find(i=>owned(i)&&!band[i]&&actives().some(x=>!whyNot(x)&&!Object.values(band).includes(x.id)))||slot; } draw(); }},
           bust(m,56),h('b',null,m.name.split(' ')[0]),h('span.pst',null,need.map(s=>h('span',null,stat(s,20),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,m.energy<1?'No energy':JOB[m.st.kind]):pips(m),at&&h('em.at',null,item(at,22))),m.energy<1&&drinkBtn(m)); }))]);
-      const n = Object.values(band).filter(Boolean).length; f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'You need at least one player.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
-function openMixer(){ if(!E.state.song) return; let best = id(ask(E.bestMixer)); if(!mus(best)) best = id(actives().filter(m=>!whyNot(m)).sort((a,b)=>b.stats.pol-a.stats.pol)[0]); let sel = best;
+      const n = Object.values(band).filter(Boolean).length, last = usual(), nl = Object.keys(last).length; if(nl&&Object.keys(last).some(i=>band[i]!==last[i])) f.append(btn('Same as last time',{cls:'white',k:'last',fn:()=>{ band = {...last}; slot = G.slots.find(i=>owned(i)&&!band[i])||G.slots[0]; draw(); }})); f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'You need at least one player.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
+function openMixer(){ if(!E.state.song) return; let sel = null;
   openPanel({id:'mixer',section:'store',title:'Who mixes it?',icon:item('console',44),wait:true,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[strip('mixer','Mixing adds polish. Pick someone with a good ear.')]); people(b,['pol'],sel,x=>sel = x,best);
-      f.append(btn('Start mixing',{cls:'big white',k:'go',why:sel?'':'Everyone is too tired or busy. Give them a rest first.',fn:()=>{ if(act(ask(E.setMixer,sel),'phase')){ learn('mixer'); closePanel(true); } }})); } }); }
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(5)||strip('mixer','Mixing adds polish. Who has the best ear?'),uses('Mixing',['pol'])]); people(b,['pol'],sel,x=>sel = x);
+      f.append(btn('Start mixing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(act(ask(E.setMixer,sel),'phase')){ learn('mixer'); closePanel(true); } }})); } }); }
 let earned = {}, titleDraft = '';
 const newTitle = () => { const g = E.state.song; return D().songTitle(g.genre,g.theme,LU.rng(Math.random()*4294967296)); };
 function openResults(){ const g = E.state.song; if(!g) return; if(!titleDraft) titleDraft = newTitle();
   if(g.by&&Object.keys(g.by).length) earned = {...g.by};
   const crew = [...new Set([g.writer,...Object.values(g.band||{}),g.mixer].map(id))].map(mus).filter(Boolean).sort((a,b)=>(earned[b.id]||0)-(earned[a.id]||0)), top = crew.slice(0,3), max = Math.max(1,...LU.STATS.map(s=>g.points[s.id]||0)), any = top.some(m=>earned[m.id]);
   openPanel({id:'name',section:'chart',title:'It\'s a wrap!',icon:item('record',44),cls:'wide',wait:true,scrim:false,
-    render(b,f){ put(b,[h('div.wrapup',null,h('div.podium',null,[1,0,2].map(i=>top[i]&&h('div.step.p'+i,null,full(top[i],i?84:104,i?104:128,i?'idle':'cheer'),h('b',null,top[i].name.split(' ')[0]),h('span.block',null,any?LU.fmt(earned[top[i].id]||0)+' pts':String(i+1))))),
+    render(b,f){ put(b,[U.coach(6),h('div.wrapup',null,h('div.podium',null,[1,0,2].map(i=>top[i]&&h('div.step.p'+i,null,full(top[i],i?84:104,i?104:128,i?'idle':'cheer'),h('b',null,top[i].name.split(' ')[0]),h('span.block',null,any?LU.fmt(earned[top[i].id]||0)+' pts':String(i+1))))),
         h('div.tally',null,h('div.verdict',null,face(g.tier,46),h('p',null,h('b',null,FACES[g.tier]||''),h('small',null,genre(g.genre).name+' + '+theme(g.theme).name))),
           LU.STATS.map((s,i)=>h('div.trow',{style:`--c:${s.color};--d:${i*90}ms;--w:${(g.points[s.id]||0)/max}`},stat(s.id,28),h('span.meter',null,h('i')),h('b',null,LU.fmt(g.points[s.id]||0)))))),
-        strip('name','Give it a name. Or roll the dice!')]);
+        !U.lesson()&&strip('name','Give it a name. Or roll the dice!')]);
       const inp = h('input.field',{type:'text',maxlength:'40','data-k':'name','aria-label':'Song title',autocomplete:'off',spellcheck:'false',enterkeyhint:'done',oninput:()=>titleDraft = inp.value,onkeydown:e=>{ if(e.key==='Enter') go(); }}); inp.value = titleDraft;
       const go = () => { const t = inp.value.trim().replace(/\s+/g,' '); if(!t){ sfx('error'); U.toast('Your song needs a name.','bad'); inp.focus(); return; } release(t); };
       put(f,[h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random title','data-k':'dice',onclick:()=>{ titleDraft = newTitle(); inp.value = titleDraft; }},ic('dice',30))),btn('Release',{cls:'big white',k:'go',fn:go})]); } }); }
-function release(title){ const cityWas = (ask(E.cityInfo)||{}).name, r = ask(E.release,title); if(!act(r)) return; learn('name'); titleDraft = ''; earned = {}; openRelease(r.result,cityWas); }
+function release(title){ const cityWas = (ask(E.cityInfo)||{}).name, r = ask(E.release,title); if(!act(r)) return; learn('name'); if(U.lesson()) E.state.seenTips.lesson = 'done'; titleDraft = ''; earned = {}; openRelease(r.result,cityWas); }
 function openRelease(r,cityWas){
   const lists = E.state.charts||[], ch = lists.find(c=>c.city===(r.city&&r.city.name||r.city)&&c.entries.some(e=>e.mine&&e.title===r.title))||lists.find(c=>c.entries.some(e=>e.mine&&e.title===r.title))||lists[0]||{entries:[]};
   const rows = (r.chart&&r.chart.length?r.chart:ch.entries).slice(0,10), at = r.rank?rows.findIndex(e=>e.mine&&e.title===r.title):-1, H = innerWidth<701?32:38; let timers = [], done = false;
@@ -306,6 +309,7 @@ const limit = (m,s) => (m.cap||{})[s]||Infinity, full100 = (m,s) => (m.stats[s]|
 const atLimit = m => LU.STATS.filter(s=>full100(m,s.id)).length;
 // Each bar shows the stat, and a lighter stretch for how much further it can go
 function statRows(m,max){ max = Math.max(max,...LU.STATS.map(s=>Number.isFinite(limit(m,s.id))?limit(m,s.id):0)); return h('div.stats',null,LU.STATS.map(s=>{ const L = limit(m,s.id), top = full100(m,s.id); return h('div.trow',{class:top?'maxed':'',title:Number.isFinite(L)?`${s.name} ${LU.fmt(m.stats[s.id])}, limit ${LU.fmt(L)}`:'',style:`--c:${s.color};--w:${LU.clamp((m.stats[s.id]||0)/max,.03,1)};--l:${LU.clamp((Number.isFinite(L)?L:0)/max,0,1)}`},stat(s.id,26),h('span.meter',null,h('em'),h('i')),h('b',null,LU.fmt(m.stats[s.id]||0)),Number.isFinite(L)&&h('small',null,top?'Limit':'/ '+LU.fmt(L))); })); }
+const goodAt = m => { const l = LU.STATS.slice().sort((a,b)=>m.stats[b.id]-m.stats[a.id]).slice(0,2); return l.map((s,i)=>[i?' and ':'',h('b',null,s.name)]); };
 const topStat = list => Math.max(1,...list.flatMap(m=>LU.STATS.map(s=>m.stats[s.id]||0)));
 const place = m => m.st.kind==='rest'?'Resting on the '+((furn(m.st.spot)||{}).name||'sofa').toLowerCase():m.st.kind==='jam'?'Jamming on '+inst(m.st.spot).name.toLowerCase():m.st.kind==='idle'?(m.active?'Hanging out':'On the bench'):JOB[m.st.kind];
 function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Band',icon:item('band',44),cls:'wide',sig:()=>E.state.musicians.map(m=>[m.id,Math.floor(m.energy),m.st.kind,m.active]).join()+!!E.state.audition+!!(E.state.audition&&E.state.audition.people),
@@ -315,7 +319,7 @@ function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Ba
 function restSpot(m){ let r = null; for(const x of (D().furniture||[]).filter(x=>E.state.items[x.id]).sort((a,b)=>b.rest-a.rest)){ r = ask(E.rest,m.id,x.id); if(r&&r.ok) return r; } return r; }
 U.openMusician = mid => { const m0 = mus(mid); if(!m0) return; openPanel({id:'mus',section:'band',title:m0.name,cls:'mus',back:openBand,sig:()=>{ const m = mus(mid); return m?[Math.floor(m.energy*2),m.st.kind,m.active,E.state.drinks,LU.STATS.map(s=>m.stats[s.id])].join():'gone'; },
   render(b,f){ const m = mus(mid); if(!m){ b.append(empty('They left the band.')); return; } const q = quirk(m.quirk), busy = ['write','play','mix','train'].includes(m.st.kind), at = place(m);
-    put(b,[h('div.mustop',null,h('div.poster',{style:`--fam:${family(m.family).color}`},full(m,150,190,m.energy<1?'tired':'idle'),h('em',null,family(m.family).name)),h('div.musr',null,h('div.eline',null,ic('bolt',22),pips(m),h('small',null,at)),statRows(m,topStat(E.state.musicians)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)))]);
+    put(b,[h('div.mustop',null,h('div.poster',{style:`--fam:${family(m.family).color}`},full(m,150,190,m.energy<1?'tired':'idle'),h('em',null,family(m.family).name)),h('div.musr',null,h('div.eline',null,ic('bolt',22),pips(m),h('small',null,at)),h('p.goodat',null,'Best at ',goodAt(m)),statRows(m,topStat(E.state.musicians)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)))]);
     const rest = m.st.kind==='rest'||m.st.kind==='jam';
     f.classList.add('acts'); put(f,[btn('Drink',{cls:'mint',icon:item('drink',28),after:h('small',null,'x'+LU.fmt(E.state.drinks)),why:E.state.drinks<1?'No drinks left. Win them with hits and challenges.':m.energy>=6.900?m.name+' is already full of energy.':'',fn:()=>{ if(act(ask(E.drink,mid),'drink')) draw(); }}),
       rest?btn('Stop',{cls:'white',fn:()=>{ if(act(ask(E.idle,mid))) draw(); }}):btn('Rest',{cls:'white',icon:item('sofa',28),why:busy?m.name+' is busy.':!m.active?m.name+' is on the bench. Bring them in first.':'',fn:()=>{ if(act(restSpot(m),'tap')) draw(); }}),
@@ -373,7 +377,7 @@ function openCharts(tab){ if(typeof tab==='string') chartTab = tab; openPanel({i
 
 // ---------- menu ----------
 const HOW = [['record','Tap Record. Pick a genre, a topic and a writer.'],['band','Choose who plays what. Match the little stat icons.'],['insp','Tap Solo while recording. Keep the meter green.'],['coin','Songs earn coins and fans. Spend coins in the Store, on gear or on new genres and topics.'],['sofa','Tired players score less. Drag them onto the sofa, or tap them for a drink.'],['drums','Drag someone onto an instrument to jam. That earns inspiration for solos.'],['train','Train players between songs to raise their stats.'],['fan','Get to number 1 to reach the next city. The other labels get stronger as time goes on.'],['band','Everybody has a limit for each stat. New people from auditions can go further.'],['challenge','Goals shows the story and what to do next. Escape opens the menu.']];
-function openHow(from){ openPanel({id:'how',section:'menu',title:'How to play',icon:dot(46),back:from===false?null:openMenu,render(b){ put(b,[h('div.how',null,HOW.map(([i,t])=>h('div',null,item(i,44),h('p',null,t)))),(D().tips||[]).length&&h('div.strip',null,dot(46),h('p',null,LU.pick(D().tips)))]); } }); }
+function openHow(from){ openPanel({id:'how',section:'menu',title:'How to play',icon:dot(46),back:from===false?null:openMenu,render(b){ put(b,[h('div.how',null,HOW.map(([i,t])=>h('div',null,item(i,44),h('p',null,t)))),h('div.mrow',null,btn('What people are good at',{cls:'green',fn:()=>U.openLesson(1,true)}),btn('Show me a first song',{cls:'white',fn:()=>{ E.state.seenTips.lesson = 'on'; for(const k of ['watch','solo','after']) delete E.state.seenTips[k]; closePanel(true); U.toast('Dot will help you with the next song you start.','good'); }})),(D().tips||[]).length&&h('div.strip',null,dot(46),h('p',null,LU.pick(D().tips)))]); } }); }
 const pack = () => { const s = E.serialize(), j = typeof s==='string'?s:JSON.stringify(s), b = new TextEncoder().encode(j); let o = ''; for(let i=0;i<b.length;i+=8192) o += String.fromCharCode(...b.subarray(i,i+8192)); return btoa(o); };
 const unpack = c => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s+/g,'')),x=>x.charCodeAt(0))));
 function loadCode(code){ let o; try{ o = unpack(code); if(!o||!Array.isArray(o.musicians)||!o.musicians.length) throw 0; }catch(e){ sfx('error'); U.toast('That code does not look right. Copy all of it and try again.','bad'); return; }
@@ -407,7 +411,7 @@ U.showTitle = pool => { const box = wipe($('title')); box.hidden = false; if(pan
     const cards = pool.map((m,i)=>{ const top = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2), c = h('button.starter',{'aria-pressed':'false',style:`--fam:${family(m.family).color}`,onclick:()=>{ const at = picked.indexOf(m); if(at>=0) picked.splice(at,1); else if(picked.length<4) picked.push(m); else { sfx('error'); return U.toast('Four is the limit for now. Tap one to swap them out.','bad'); } mark(); }},h('span.sp',null,full(m,86,108,'idle')),h('b',null,m.name),h('span.minis',null,LU.STATS.map(s=>h('i',{title:s.name,class:top.includes(s)?'top':'',style:`--c:${s.color};--w:${LU.clamp(m.stats[s.id]/mx,.08,1)}`}))),h('span.pst',null,top.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),h('i.tick',null,ic('check',20))); return c; });
     const mode = h('div.mode',{role:'group','aria-label':'How to play'}), modes = [[true,'Story','About 6 hours'],[false,'Just play','No story, no end']].map(([v,l,t])=>{ const e = h('button',{'aria-pressed':'false',onclick:()=>{ withStory = v; modes.forEach(m=>{ cls(m.e,'on',m.v===withStory); m.e.setAttribute('aria-pressed',m.v===withStory?'true':'false'); }); }},h('b',null,l),h('small',null,t)); return {v,e}; }); put(mode,modes.map(m=>m.e)); modes[0].e.classList.add('on'); modes[0].e.setAttribute('aria-pressed','true');
     const go = btn('Move in',{cls:'big red',fn:()=>{}}); const mark = () => { cards.forEach((c,i)=>{ const on = picked.includes(pool[i]); cls(c,'on',on); c.setAttribute('aria-pressed',on?'true':'false'); }); text(count,picked.length+' of 4'); const n = picked.length===4; cls(go,'pulse',n); go.setAttribute('aria-disabled',n?'false':'true'); };
-    go.onclick = e => { const nm = name.trim().replace(/\s+/g,' '); if(!nm){ sfx('error'); U.toast('Your band needs a name.','bad'); inp.focus(); return; } if(picked.length<4){ sfx('error'); U.toast(`Pick ${4-picked.length} more.`,'bad'); return; } if(!LU.saves.start()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } const r = ask(E.newGame,{band:nm,members:picked.slice(),story:withStory}); if(r&&r.ok===false) return act(r); begin(); pops.push(dealt); };
+    go.onclick = e => { const nm = name.trim().replace(/\s+/g,' '); if(!nm){ sfx('error'); U.toast('Your band needs a name.','bad'); inp.focus(); return; } if(picked.length<4){ sfx('error'); U.toast(`Pick ${4-picked.length} more.`,'bad'); return; } if(!LU.saves.start()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } const r = ask(E.newGame,{band:nm,members:picked.slice(),story:withStory}); if(r&&r.ok===false) return act(r); begin(); pops.push(dealt,()=>U.openLesson(0)); };
     const auto = () => { picked.length = 0; for(const s of ['cre','rhy','mel','lyr','pol']) if(picked.length<4){ const m = pool.filter(x=>!picked.includes(x)).sort((a,b)=>b.stats[s]-a.stats[s])[0]; if(m) picked.push(m); } mark(); };
     put(wipe(box),[h('div.wall'),h('div.pickers',null,h('div.phead',null,h('button.round.back',{'aria-label':'Back',onclick:one},ic('back',24)),h('h2',null,'Your band')),
       h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random band name',onclick:()=>{ name = D().bandName(LU.rng(Math.random()*4294967296)); inp.value = name; }},ic('dice',30))),
@@ -434,8 +438,8 @@ U.init = engine => { E = engine; buildHud(); const game = $('game');
   E.on('royalty',e=>{ const n = performance.now(); if(!live||n-lastRoyal<2500||!(e.coins>=1)||calm()) return; lastRoyal = n; const f = h('i.plus',null,'+'+LU.fmt(e.coins)); hud.coins.parentNode.append(f); setTimeout(()=>f.remove(),1000); });
   E.on('toast',e=>U.toast(e.text,e.kind)); };
 // Building blocks for ui2.js
-U._kit = {h,put,wipe,text,show,cls,btn,item,dot,ic,money,rewards,openPanel,closePanel,dialog,sure,confetti,act,ask,sfx,face,purse,empty,calm,dpr,pic,full,genre,challenges,challengeSig,openMenu,draw:()=>draw(),begin,engine:()=>E,live:()=>live,save:()=>save(),data:()=>{ const s = E.serialize(); return typeof s==='string'?JSON.parse(s):s; },code:()=>pack()};
+U._kit = {h,put,wipe,text,show,cls,btn,item,dot,ic,money,rewards,openPanel,closePanel,dialog,sure,confetti,act,ask,sfx,face,purse,empty,calm,dpr,pic,full,bust,stat,statRows,topStat,pips,goodAt,genre,challenges,challengeSig,openMenu,draw:()=>draw(),begin,engine:()=>E,live:()=>live,save:()=>save(),data:()=>{ const s = E.serialize(); return typeof s==='string'?JSON.parse(s):s; },code:()=>pack()};
 // Handy for tests.
-U.sceneOn = () => false; U.tracker = () => null; U.storyStep = () => false;   // ui2.js fills these in
+U.coach = () => null; U.lesson = () => false; U.sceneOn = () => false; U.tracker = () => null; U.storyStep = () => false;   // ui2.js fills these in
 U._open = {writer:openWriter,lineup:openLineup,mixer:openMixer,results:openResults,release:openRelease,band:openBand,train:openTrain,audition:openAudition,challenges:openChallenges,store:openStore,charts:openCharts,menu:openMenu,how:openHow,song:openSong,solo:startSolo,close:closePanel};
 })();
