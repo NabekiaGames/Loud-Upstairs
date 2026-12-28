@@ -39,7 +39,7 @@ function theEnd(){ const s = E().state, best = s.catalog.slice().sort((a,b)=>b.s
 
 // ---------- first time ----------
 // Dot explains the skills, then talks the player through one song. She never says who to pick.
-const SKILL = {lyr:'The words. What the song says.',cre:'Fresh ideas. What makes it surprising.',mel:'The tune you can\'t stop humming.',rhy:'The beat. What makes people move.',pol:'How clean and finished it sounds.'};
+const SKILL = {lyr:'The words people shout back at you, even the wrong ones.',cre:'The strange idea nobody else would have dared to try.',mel:'The bit you are still humming in the shower on Thursday.',rhy:'The reason a whole room taps the same foot.',pol:'The difference between a song and a noise in a stairwell.'};
 const sk = s => h('span.sk',null,K.stat(s,22),LU.stat(s).name);
 U.lesson = () => E()&&E().state&&(E().state.seenTips||{}).lesson==='on';
 let look = 0;
@@ -62,6 +62,42 @@ const COACH = {
   5:()=>['Mixing is the last job. It only adds ',sk('pol'),', so that is the number to look at. Anyone with energy left can do it.'],
   6:()=>['The bars show what your song is made of. A short bar is something to try differently next time: another player, or another instrument. Now give it a name!']};
 U.coach = n => U.lesson() ? h('div.coach',null,dot(62),h('div',null,h('small',null,'Step '+n+' of 6'),h('p',null,COACH[n]()))) : null;
+
+// ---------- a tour of every button ----------
+const STOPS = [
+  ['#hud .fans','Your fans','They start out as neighbours who complain. Win enough of them and your level goes up, and with it your prizes.'],
+  ['#hud .news .tag','Where you are','This is the city you play in. Reach number 1 here and the next one opens. Tap it to see the chart.'],
+  ['#hud .trend','What people want','Hot genres win more fans, cold ones fewer. It changes all the time, like the weather, only with more trumpets.'],
+  ['#hud .quest','Your next goal','The next thing to do, always. Tap it for the whole list and the story so far.'],
+  ['#hud .chip.coins','Coins','Songs earn them. Everything else eats them.'],
+  ['#hud .chip.insp','Inspiration','A solo costs 30. Drag somebody onto an instrument and let them noodle to get more.'],
+  ['#hud .chip.drinks','Drinks','One drink wakes one person up completely. Don\'t ask what is in it.'],
+  ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration, and the floor gives them nothing at all.'],
+  ['#nav .record','Record','The big red one. Every song starts here.'],
+  ['#nav .train','Train','Lessons for the band. They cost coins and a bit of energy, and some of them involve llamas.'],
+  ['#nav .band','Band','See how everybody is doing, choose who is in the room, and hold auditions.'],
+  ['#nav .chal','Goals','The story, plus three small challenges with prizes. An arrow shows up here when you have finished one.'],
+  ['#nav .store','Store','Instruments, gear, sofas, new genres and new topics. This is where the coins go.'],
+  ['#hud .menu','Menu','Saves, the radio, how loud I am allowed to be, and a place to complain when something breaks. Escape opens it too.']];
+U.tour = () => { if(on||!K.live()) return false; const s = E().state, box = $('scene'); s.seenTips.tour = 'done'; const stops = STOPS.filter(x=>x[0]==='room'||(document.querySelector(x[0])||{}).offsetParent); let i = -1;
+  const ring = h('div.ring',{'aria-hidden':'true'}), head = h('b'), p = h('p',{'aria-live':'polite'}), n = h('small'), go = h('button.btn.big.green',{'data-quiet':'1',onclick:()=>next()},h('span',null,'Next')), card = h('div.tourcard',null,LU.ui._kit.dot(76),h('div',null,n,head,p),h('div.tbtn',null,h('button.btn.white',{'data-quiet':'1',onclick:()=>{ sfx('tap'); end(); }},h('span',null,'Skip')),go));
+  wipe(box); put(box,[ring,card]); box.classList.add('tour'); box.hidden = false; on = {next,skip:end}; const lay = () => { if(i>=0&&i<stops.length) place(); }; addEventListener('resize',lay);
+  function place(){ const g = $('game').getBoundingClientRect(), sel = stops[i][0]; let r; if(sel==='room'){ const w = Math.min(g.width*.7,760), H = g.height*.36; r = {left:g.left+(g.width-w)/2,top:g.top+g.height*.3,width:w,height:H}; } else r = document.querySelector(sel).getBoundingClientRect();
+    const m = sel==='room'?0:8, top = r.top-g.top-m, hh = r.height+2*m; Object.assign(ring.style,{left:r.left-g.left-m+'px',top:top+'px',width:r.width+2*m+'px',height:hh+'px'}); const low = top+hh/2>g.height*.55; card.style.top = card.style.bottom = ''; if(low) card.style.bottom = Math.max(12,g.height-top+18)+'px'; else card.style.top = Math.min(top+hh+18,g.height-card.offsetHeight-12)+'px'; }
+  function next(){ i++; if(i>=stops.length) return end(); sfx('tap'); text(n,(i+1)+' of '+stops.length); text(head,stops[i][1]); text(p,stops[i][2]); text(go.firstChild,i===stops.length-1?'Got it':'Next'); place(); go.focus({preventScroll:true}); }
+  function end(){ if(!on) return; on = null; removeEventListener('resize',lay); box.classList.remove('tour'); box.hidden = true; wipe(box); }
+  next(); return true; };
+
+// ---------- the radio ----------
+const STATIONS = {rock:'Gravel FM',pop:'Radio Sparkle',punk:'Three Chord Radio',metal:'The Anvil 66.6',doom:'Slow Radio',country:'Hay Bale Hits',blues:'Woke Up This Morning FM',reggae:'Sunday Breeze',house:'Four on the Floor FM',techno:'Radio Untz',dnb:'Too Fast FM',bluegrass:'Banjo Emergency',swing:'Swing o\'Clock',salsa:'Hips Radio',soul:'Big Feelings FM',lofi:'Radio Do Your Homework',polka:'Polka Around the Clock',surf:'Wet Sock Radio',prog:'One Song a Day FM',hiphop:'Bus Stop Beats',disco:'Mirrorball 77',synthpop:'Shoulder Pad FM',ska:'Checkered Radio',funk:'Stank Face FM',lounge:'Laundry FM'};
+const place2 = () => { const s = E()&&E().state, v = s&&s.settings&&s.settings.radio; return v==='off'||v==='last'||(v&&s.unlocked.genres.includes(v)) ? v : 'lounge'; };
+let radioOn = () => {}; U.onRadio = fn => { radioOn = fn; };
+// Which genre the room should play between songs: null is the laundry's own station
+U.station = () => { const v = place2(); if(v==='last'){ const c = E().state.catalog; return c.length ? c[c.length-1].genre : null; } return v==='lounge' ? null : v; };
+U.stationName = () => { const v = place2(); return v==='off'?'Nothing. Just the pipes':v==='last'?'Us, On Repeat':STATIONS[v]||'Laundry FM'; };
+U.openRadio = () => openPanel({id:'radio',section:'menu',title:'Radio',icon:item('decks',44),cls:'wide',back:K.openMenu,render(b){ const v = place2(), s = E().state, last = s.catalog[s.catalog.length-1];
+  const row = (id,name,what) => h('button.station',{class:id===v?'on':'','data-k':'r'+id,'aria-pressed':id===v?'true':'false',onclick:()=>{ s.settings.radio = id; radioOn(); K.draw(); }},h('span.dial',{'aria-hidden':'true'},id===v?ic('check',22):''),h('span',null,h('b',null,name),h('small',null,what)));
+  put(b,[h('p.note.left',null,'What the room listens to between songs. Buy a new genre in the Store and its station comes with it.'),h('div.stations',null,row('lounge','Laundry FM','Dot\'s own station. Easy listening, light on the starch.'),row('last','Us, On Repeat',last?'The style of your newest song: '+K.genre(last.genre).name:'The style of your newest song. Make one first.'),s.unlocked.genres.map(g=>row(g,STATIONS[g]||K.genre(g).name+' FM',K.genre(g).name)),row('off','Nothing. Just the pipes','They bang in four four, mostly.'))]); }});
 
 // ---------- goals: story and challenges ----------
 let tab = 'story';

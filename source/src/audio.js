@@ -531,7 +531,7 @@ const unlock = safe(()=>{ if(broken) return; if(!rig){ const AC = globalThis.Aud
     if(typeof document!=='undefined') document.addEventListener('visibilitychange',safe(pump)); apply(); }
   if(rig.ctx.state==='suspended'&&!away) rig.ctx.resume().catch(()=>{}); });
 const setVolumes = safe(v=>{ if(!v) return; for(const k of ['music','sfx']) if(isFinite(v[k])&&v[k]!==null) vols[k] = clamp(+v[k],0,1); if(rig){ const t = rig.ctx.currentTime; rig.music.gain.setTargetAtTime(curve(vols.music),t,0.03); rig.sfx.gain.setTargetAtTime(curve(vols.sfx)*0.8,t,0.03); } });
-const music = safe(o=>{ o = o||{}; want = {genre:o.genre||null,mode:['lounge','write','record','mix','jam'].includes(o.mode)?o.mode:'lounge',players:(Array.isArray(o.players)?o.players:[]).filter(p=>PARTS.includes(p)).sort()}; apply(); });
+const music = safe(o=>{ o = o||{}; if(o.off){ want = null; if(rig&&cur){ const t = rig.ctx.currentTime+0.03; cur.stop(t,0.8); old.push({track:cur,end:t+4}); cur = null; } return; } want = {genre:o.genre||null,mode:['lounge','write','record','mix','jam'].includes(o.mode)?o.mode:'lounge',players:(Array.isArray(o.players)?o.players:[]).filter(p=>PARTS.includes(p)).sort()}; apply(); });
 const suspend = safe(()=>{ away = true; if(rig) rig.ctx.suspend().catch(()=>{}); });
 const resume = safe(()=>{ away = false; if(rig) rig.ctx.resume().then(safe(pump)).catch(()=>{}); });
 

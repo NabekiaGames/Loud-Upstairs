@@ -482,6 +482,48 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 @media (max-width:700px){.meet{grid-template-columns:1fr}.coach p{font-size:15px;line-height:1.25}.coach{padding-right:10px}.dotsay{flex-direction:column;text-align:center;padding:14px}.usedby span{max-width:104px}.skill{gap:8px;padding:6px 8px}}
 @media (max-height:559px){.coach{padding:3px 12px 4px 4px}.coach p{font-size:13px;line-height:1.2}.coach .dotface{display:none}}
 
+/* ---- from testers ---- */
+#game .gcard{flex-direction:row;gap:7px}#game .gcard>span{min-width:0}#game .gcard .flag{flex:none}
+#game .tcard:not(.shut){justify-content:center}
+.quest b:empty{display:none}
+@media (max-width:700px){#game .gcard .fl{display:none}#game .gcard .flag:not(.shut *){padding:2px 3px}#game .gcard{gap:4px}}
+
+/* ---- line-up, step by step ---- */
+.lstep{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.lstep>i{display:grid;place-items:center;width:30px;height:30px;flex:none;border:3px solid var(--ink);border-radius:50%;background:var(--mustard);color:var(--ink);font:900 17px/1 var(--disp);text-shadow:none}
+.lstep>small{font:800 15px/1.2 var(--body);opacity:.9}.lstep>small:not(.lneed){margin-left:auto}
+.lwho{position:relative;display:grid;gap:10px;margin-top:16px;padding:12px 14px 14px;border:4px solid var(--ink);border-radius:20px;background:#fff3b8;color:var(--ink)}#game .lwho h3{color:var(--ink);text-shadow:none}
+.lwho::before{content:"";position:absolute;top:-17px;left:calc((100% + 9px)/6*(var(--at) + .5) - 17px);width:26px;height:26px;border:4px solid var(--ink);border-right:0;border-bottom:0;background:#fff3b8;transform:rotate(45deg)}
+.lwho .btn{margin-left:auto}.lhelp{font-size:16px;line-height:1.3;text-align:center}
+#game .lwho .tp.on{background:#a9f5cb!important;box-shadow:0 0 0 3px var(--ink)}#game .tp.placed{background:#efe7f1!important}.tp .pst{font-size:18px}
+.job{display:flex;align-items:center;gap:3px;padding:2px 9px;border-radius:99px;background:#dccfe3;font:800 14px/1.25 var(--body)}.job.free{background:#fff;box-shadow:inset 0 0 0 2px #2a143344}.job.here{background:var(--ink);color:#fff}.job.no{background:#ffb8ae}
+/* ---- finished goals ---- */
+#hud .goalarrow{grid-column:1/-1;justify-self:start;display:flex;align-items:center;gap:9px;max-width:min(520px,100%);margin-top:4px;padding:6px 14px 7px 8px!important;border:4px solid var(--ink)!important;border-radius:18px;background:#3fd487!important;color:var(--ink);text-align:left;font-size:16px;line-height:1.2;box-shadow:0 4px 0 var(--ink);animation:rise .3s cubic-bezier(.2,1.5,.4,1)}#hud .goalarrow[hidden]{display:none}
+.goalarrow>span:nth-child(2){min-width:0}.goalarrow .ptr{position:absolute;left:26px;top:-15px;width:24px;height:24px;border:4px solid var(--ink);border-right:0;border-bottom:0;background:#3fd487;transform:rotate(45deg)}.ptr svg,.ptr canvas{display:none}
+#hud .goalarrow{position:relative;margin-top:14px;padding-left:16px!important}#hud .goalarrow:not([hidden]){animation:rise .3s cubic-bezier(.2,1.5,.4,1),poke .45s ease-in-out .3s infinite alternate}@keyframes poke{to{transform:translateY(8px)}}
+#hud .quest.done{background:#2fa866!important;box-shadow:0 0 0 4px var(--mustard),0 3px 0 var(--ink)}
+#hud .goalarrow.low{position:fixed;margin:0;z-index:3;width:max-content;max-width:min(520px,calc(100% - 24px));padding-left:16px!important}.goalarrow.low .ptr{left:calc(var(--px,50%) - 16px);top:auto;bottom:-15px;transform:rotate(225deg)}
+#nav .nb.pointed{animation:pulse .7s ease-in-out infinite}
+/* ---- tour ---- */
+#scene.tour{padding:0}.ring{position:absolute;border:5px solid var(--mustard);border-radius:22px;box-shadow:0 0 0 4px var(--ink),0 0 0 9999px #1d0f2bc4;transition:left .28s,top .28s,width .28s,height .28s;pointer-events:none}
+.tourcard{position:absolute;left:50%;translate:-50% 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;width:min(560px,calc(100% - 24px));padding:14px 18px 16px 12px;border:5px solid var(--ink);border-radius:26px;background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.tourcard b{display:block;font:900 24px/1.1 var(--disp)}.tourcard p{margin-top:3px;font-size:17px;line-height:1.35}.tourcard small{display:inline-block;padding:1px 10px;margin-bottom:3px;border-radius:99px;background:var(--ink);color:#fff;font:900 14px/1.35 var(--disp)}.tbtn{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px}#game .tbtn .btn{min-height:50px}
+/* ---- radio ---- */
+.radio{display:flex;align-items:center;gap:8px;margin-right:auto}.radio>span{display:grid;line-height:1.15}.radio small{color:#5d4769}.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+#game .station{display:flex;align-items:center;gap:10px;min-height:62px;padding:7px 12px!important;border:4px solid var(--ink)!important;border-radius:18px;background:#fff!important;color:var(--ink);text-align:left;line-height:1.15}.station b{display:block;font-size:18px}.station small{color:#5d4769;font-size:14px}#game .station.on{background:var(--mustard)!important}.dial{display:grid;place-items:center;flex:none;width:34px;height:34px;border:4px solid var(--ink);border-radius:50%;background:#f3e6d2}
+@media (max-width:700px){.lwho{margin-top:6px;padding:10px}.lwho::before{display:none}#hud .goalarrow{font-size:15px}.tourcard{padding:12px}.tourcard .dotface{width:54px!important;height:54px!important}.tourcard p{font-size:16px}.lstep>small.lneed{width:100%}}
+
+#game .slot{padding:4px 4px 6px!important;gap:2px}.slot .hole{width:46px;height:46px}.slot small{-webkit-line-clamp:1}
+.lwho{gap:8px;padding:10px 12px 12px}.lwho .tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:0}.lwho .tray .pwrap{max-width:none;min-width:0}
+#game .lwho .tp{display:grid;grid-template-columns:54px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 9px;min-height:74px;padding:6px 10px!important;text-align:left}
+.lwho .tp>:first-child{grid-row:1/3}.tpn{display:flex;align-items:center;gap:7px;grid-column:2/4;min-width:0}.tpn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}.tpn>:last-child{margin-left:auto}
+.lwho .tp .pst{justify-content:flex-start;flex-wrap:nowrap;gap:9px;grid-column:2}.lwho .job{grid-column:3;white-space:nowrap}
+@media (max-width:700px){.lwho .tray{grid-template-columns:repeat(2,minmax(0,1fr))}#game .lwho .tp{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 7px;padding:5px 7px!important}.lwho .tp>:first-child{width:44px!important;height:44px!important;grid-row:1/3}.lwho .tp .pst{gap:7px;font-size:16px}.tpn{grid-column:2;gap:4px}.tpn b{font-size:16px}.lwho .tp .pst{grid-column:2}.lwho .job{grid-column:1/3;justify-content:center;font-size:13px}.tpn .pips{display:none}.slot .stop b{font-size:14px}.lhelp{font-size:15px}.lwho .lneed{order:5}}
+@media (max-height:559px){.lwho .tray{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.lstep .lhelp{font-size:15px;text-align:right}
+@media (max-width:700px){#game .slot small{display:none}#game .slot{padding:3px 3px 5px!important}.slot .hole,.slot .pic,#game .slot>canvas{margin:0}.lwho .tp .pst canvas{width:19px!important;height:19px!important}.lwho .tp .pst{gap:5px}.lwho .tp .pst>span{gap:2px}.lstep .lhelp{font-size:13px;max-width:46%}.lwho{margin-top:0}}
+.body>.lstep{flex-wrap:nowrap}.body>.lstep>span{white-space:nowrap}
+
 </style></head><body>
 <div id="game">
   <canvas id="stage" aria-label="The band's room above the laundromat"></canvas>
@@ -503,7 +545,7 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 // Things to change before sharing the game. No other code here.
 globalThis.LU = globalThis.LU||{};
 LU.config = {
-  build:3,   // goes up by one with every release; version.txt and the change log use the same number
+  build:4,   // goes up by one with every release; version.txt and the change log use the same number
   // Private bug inbox. The downloaded game can send to it. The web page may not, so there players copy the report instead.
   inbox:'https://loud-upstairs-bugs.nabekiagames.workers.dev/'
 };
@@ -912,21 +954,21 @@ const furniture = [
   {id:'hottub', name:'Hot tub',      cost:12000,rest:0.8,  desc:'Runs on spare hot water from the laundry downstairs. Smells of lavender.'}
 ];
 const courses = [
-  {id:'postcards', name:'Postcards to Strangers', tier:1, gain:{lyr:1},                 cost:60,  time:5, energy:1, desc:'Write to ten people you have never met. Three write back. One is furious.'},
-  {id:'buckets',   name:'Bucket Drumming',        tier:1, gain:{rhy:1},                 cost:70,  time:5, energy:1, desc:'Hit every bucket in the building. Return the mop to its owner.'},
-  {id:'shower',    name:'Shower Singing',         tier:1, gain:{mel:0.8,cre:0.3},       cost:85,  time:6, energy:1, desc:'Great echo, unlimited confidence, slightly pruney fingers.'},
-  {id:'finger',    name:'Finger Painting',        tier:2, gain:{cre:1.1},               cost:110, time:6, energy:1, desc:'Paint your feelings. Your feelings turn out to be a horse.'},
-  {id:'dusting',   name:'Extreme Dusting',        tier:2, gain:{pol:1.1},               cost:120, time:6, energy:1, desc:'If you can spot one crumb on black velvet, you can spot a bad note.'},
-  {id:'rhyme',     name:'Rhyme Wrestling',        tier:2, gain:{lyr:0.7,rhy:0.5},       cost:145, time:7, energy:1, desc:'Two poets, one mat. First to rhyme with "orange" wins.'},
-  {id:'hummus',    name:'Hum with the Fridge',    tier:3, gain:{mel:1,pol:0.3},         cost:260, time:7, energy:1, desc:'The fridge has perfect pitch. It has been waiting years for a duet.'},
-  {id:'trampoline',name:'Trampoline Maths',       tier:3, gain:{rhy:1,cre:0.3},         cost:290, time:7, energy:2, desc:'Count to four while upside down. Then do it in seven.'},
-  {id:'eaves',     name:'Bus Stop Listening',     tier:3, gain:{lyr:0.9,cre:0.5},       cost:330, time:8, energy:1, desc:'Sit quietly and write down what people say. It is mostly about knees.'},
-  {id:'opera',     name:'Opera for Beginners',    tier:4, gain:{mel:1,lyr:0.5},         cost:640, time:8, energy:2, desc:'Learn to sing "pass the salt" for eleven minutes.'},
-  {id:'watch',     name:'Watch Repair Camp',      tier:4, gain:{pol:1,rhy:0.5},         cost:700, time:8, energy:1, desc:'Tiny screws, tinier screwdriver. Nobody is allowed to sneeze.'},
-  {id:'dreams',    name:'Competitive Dreaming',   tier:4, gain:{cre:1.5},               cost:760, time:9, energy:1, desc:'Nap for points. Last year\'s champion dreamed a whole musical about ducks.'},
-  {id:'llama',     name:'Llama Conducting',       tier:5, gain:{rhy:0.9,mel:0.7},       cost:1500,time:9, energy:2, desc:'Lead forty llamas through a waltz. They respect a firm elbow.'},
-  {id:'hermit',    name:'Hermit Weekend',         tier:5, gain:{lyr:0.9,cre:0.7},       cost:1650,time:10,energy:2, desc:'Two days in a cave with a pencil. The echo is a harsh editor.'},
-  {id:'goldear',   name:'Golden Ear Academy',     tier:5, gain:{pol:1,mel:0.6},         cost:1800,time:10,energy:2, desc:'Hear a pin drop, name the pin, and say which room needs a rug.'}
+  {id:'postcards', name:'Postcards to Strangers', tier:1, gain:{lyr:1},                 cost:60,  time:0, energy:1, desc:'Write to ten people you have never met. Three write back. One is furious.'},
+  {id:'buckets',   name:'Bucket Drumming',        tier:1, gain:{rhy:1},                 cost:70,  time:0, energy:1, desc:'Hit every bucket in the building. Return the mop to its owner.'},
+  {id:'shower',    name:'Shower Singing',         tier:1, gain:{mel:0.8,cre:0.3},       cost:85,  time:0, energy:1, desc:'Great echo, unlimited confidence, slightly pruney fingers.'},
+  {id:'finger',    name:'Finger Painting',        tier:2, gain:{cre:1.1},               cost:110, time:0, energy:1, desc:'Paint your feelings. Your feelings turn out to be a horse.'},
+  {id:'dusting',   name:'Extreme Dusting',        tier:2, gain:{pol:1.1},               cost:120, time:0, energy:1, desc:'If you can spot one crumb on black velvet, you can spot a bad note.'},
+  {id:'rhyme',     name:'Rhyme Wrestling',        tier:2, gain:{lyr:0.7,rhy:0.5},       cost:145, time:0, energy:1, desc:'Two poets, one mat. First to rhyme with "orange" wins.'},
+  {id:'hummus',    name:'Hum with the Fridge',    tier:3, gain:{mel:1,pol:0.3},         cost:260, time:3, energy:1, desc:'The fridge has perfect pitch. It has been waiting years for a duet.'},
+  {id:'trampoline',name:'Trampoline Maths',       tier:3, gain:{rhy:1,cre:0.3},         cost:290, time:3, energy:2, desc:'Count to four while upside down. Then do it in seven.'},
+  {id:'eaves',     name:'Bus Stop Listening',     tier:3, gain:{lyr:0.9,cre:0.5},       cost:330, time:3, energy:1, desc:'Sit quietly and write down what people say. It is mostly about knees.'},
+  {id:'opera',     name:'Opera for Beginners',    tier:4, gain:{mel:1,lyr:0.5},         cost:640, time:4, energy:2, desc:'Learn to sing "pass the salt" for eleven minutes.'},
+  {id:'watch',     name:'Watch Repair Camp',      tier:4, gain:{pol:1,rhy:0.5},         cost:700, time:4, energy:1, desc:'Tiny screws, tinier screwdriver. Nobody is allowed to sneeze.'},
+  {id:'dreams',    name:'Competitive Dreaming',   tier:4, gain:{cre:1.5},               cost:760, time:4, energy:1, desc:'Nap for points. Last year\'s champion dreamed a whole musical about ducks.'},
+  {id:'llama',     name:'Llama Conducting',       tier:5, gain:{rhy:0.9,mel:0.7},       cost:1500,time:5, energy:2, desc:'Lead forty llamas through a waltz. They respect a firm elbow.'},
+  {id:'hermit',    name:'Hermit Weekend',         tier:5, gain:{lyr:0.9,cre:0.7},       cost:1650,time:5,energy:2, desc:'Two days in a cave with a pencil. The echo is a harsh editor.'},
+  {id:'goldear',   name:'Golden Ear Academy',     tier:5, gain:{pol:1,mel:0.6},         cost:1800,time:5,energy:2, desc:'Hear a pin drop, name the pin, and say which room needs a rug.'}
 ];
 const ads = [
   {id:'flyer', name:'Flyer on a lamp post', cost:100,  time:4,  quality:1, desc:'Cheap paper, big letters. You will meet some characters.'},
@@ -1122,25 +1164,25 @@ function challengeText(ch){
   return 'Keep the music going'; }
 const fanTitles = ['Neighbours Complain','Neighbours Complain Politely','Known on This Street','Big in the Laundromat','Bus Stop Buskers','Gran\'s Favourite Band','Local Racket','Pub Quiz Answer','Heard Through Walls','Poster on a Lamp Post','Talk of the Town','Hummed by Strangers','Regional Nuisance','Free Sandwiches Backstage','Mobbed at the Supermarket','Own Brand of Socks','Statue in the Park','Statue with Pigeons','Theme Park Pending','Heard from the Moon','Household Name in Every House','Beyond Loud'];
 const tips = [
-  'Drag a tired musician onto the sofa. They get energy back much faster there.',
-  'Match the genre and the topic. A big grin means a perfect match.',
+  'Drag a tired musician onto the sofa. It works much faster than telling them to cheer up.',
+  'A big grin means genre and topic are a perfect match. A frown means the critics are sharpening something.',
   'The first instruments in a line-up count a little more than the last ones.',
   'Icons under an instrument show which skills it uses. Compare those numbers before you choose.',
   'Each musician is best at different things. Pick players whose strong stats fit the instrument.',
-  'Put someone on an instrument between songs to jam. Jamming earns inspiration.',
+  'Put someone on an instrument between songs. Aimless noodling is where inspiration comes from.',
   'A solo costs 30 inspiration and 1 energy. Keep the meter in the green for big points.',
   'Each player can solo once per song, only while the band is recording.',
-  'Making the same mix of genre and topic again soon will earn less. Swap things around.',
-  'Hot genres bring in more fans. Check what is hot before you start a song.',
-  'Low energy means fewer points. Rest the band before a big recording.',
+  'The same mix of genre and topic twice in a row earns less. Even gran noticed.',
+  'Hot genres bring in more fans. Check what is hot before you start, then deny that you checked.',
+  'Low energy means fewer points. A nap is a production technique.',
   'A drink fills up one musician right away. Earn them from top 10 songs, new levels and challenges.',
-  'Your writer sets the Lyrics and Creativity. Pick someone with a way with words.',
-  'Your mixer adds Polish at the end. A neat person at the mixing desk saves a messy song.',
+  'Your writer sets the Lyrics and Creativity. Pick someone who argues with crosswords.',
+  'Your mixer adds Polish at the end. Somebody who irons their socks can save a messy song.',
   'Better instruments give more points. Upgrade the ones you use the most.',
-  'Reach number 1 to open the next city. The bands there are tougher.',
+  'Reach number 1 to open the next city. The bands there are tougher and have nicer jackets.',
   'You can have up to 6 people playing. An empty spot just means fewer points.',
-  'Out of coins? You can always record another song. Every song earns something.',
-  'Stuck with a challenge you do not like? Swap it for another one.'
+  'Out of coins? Record another song. Even the bad ones pay for the biscuits.',
+  'Stuck with a challenge you don\'t like? Swap it. Dot won\'t be hurt. Much.'
 ];
 
 LU.data = {themeAlias:{snacks:'summer',pets:'home',weather:'rain',mondays:'work',sleep:'dreams',wizards:'legends',robots:'future',villains:'outlaws'}, // old topic ids in saves
@@ -1192,7 +1234,7 @@ const perks = {
 // Missions: kind, and a goal. x means "times what you usually manage", worked out when the chapter opens, so the story fits every pace.
 const chapters = [
 { id:'room', title:'The Room Upstairs', lead:'tin', blurb:'A new band moves in above the laundry. Somebody else wants the building.',
-  intro:[['n','Above a laundry, on a street nobody puts on postcards, there is a room with a very good echo.'],['dot','So you\'re the new tenants. I\'m Dot. I own the laundry downstairs, and the pipes that bang.'],['dot','Rent is due on the first. Noise is allowed until ten. Quiet is allowed too, but I\'ve never seen it tried.'],['a','Is that a mixing desk under those towels?'],['dot','It came with the building. So did I, more or less.'],['dot','Go on, then. Make something. The dryers could do with the company.']],
+  intro:[['n','Above a laundry, on a street nobody puts on postcards, there is a room with a very good echo.'],['dot','So you\'re the new tenants. I\'m Dot. I own the laundry downstairs, and the pipes that bang.'],['dot','Rent is due on the first. You can make noise until ten. After ten, you can make it quietly.'],['a','Is that a mixing desk under those towels?'],['dot','It came with the building. So did I, more or less.'],['dot','Go on, then. Make something. The dryers could do with the company.']],
   missions:[
     {id:'songs',kind:'songs',n:3,hint:'Tap Record and follow it through.'},
     {id:'top',kind:'top',rank:10,n:1,hint:'A song in the city\'s Top 10. Good matches help.',beat:{title:'Very nice paper',lines:[['finch','Good morning. Mr Finch, Goldleaf Records, legal department. I\'m so sorry about all this.'],['dot','You haven\'t done anything yet.'],['finch','I\'m sorry in advance. Goldleaf has bought up the street. This is your notice to leave. It\'s printed on very nice paper.'],['dot','I was born in this building.'],['finch','There will be a tower. The tower will have a fountain. If that helps.'],['n','It does not help.']]}},
@@ -3073,7 +3115,7 @@ const unlock = safe(()=>{ if(broken) return; if(!rig){ const AC = globalThis.Aud
     if(typeof document!=='undefined') document.addEventListener('visibilitychange',safe(pump)); apply(); }
   if(rig.ctx.state==='suspended'&&!away) rig.ctx.resume().catch(()=>{}); });
 const setVolumes = safe(v=>{ if(!v) return; for(const k of ['music','sfx']) if(isFinite(v[k])&&v[k]!==null) vols[k] = clamp(+v[k],0,1); if(rig){ const t = rig.ctx.currentTime; rig.music.gain.setTargetAtTime(curve(vols.music),t,0.03); rig.sfx.gain.setTargetAtTime(curve(vols.sfx)*0.8,t,0.03); } });
-const music = safe(o=>{ o = o||{}; want = {genre:o.genre||null,mode:['lounge','write','record','mix','jam'].includes(o.mode)?o.mode:'lounge',players:(Array.isArray(o.players)?o.players:[]).filter(p=>PARTS.includes(p)).sort()}; apply(); });
+const music = safe(o=>{ o = o||{}; if(o.off){ want = null; if(rig&&cur){ const t = rig.ctx.currentTime+0.03; cur.stop(t,0.8); old.push({track:cur,end:t+4}); cur = null; } return; } want = {genre:o.genre||null,mode:['lounge','write','record','mix','jam'].includes(o.mode)?o.mode:'lounge',players:(Array.isArray(o.players)?o.players:[]).filter(p=>PARTS.includes(p)).sort()}; apply(); });
 const suspend = safe(()=>{ away = true; if(rig) rig.ctx.suspend().catch(()=>{}); });
 const resume = safe(()=>{ away = false; if(rig) rig.ctx.resume().then(safe(pump)).catch(()=>{}); });
 
@@ -3152,8 +3194,8 @@ const B = {
   start:{genres:5,themes:7}, extra:{genres:10,themes:20},   // what each new game deals out: open at the start, and for sale
   style:{genres:[600,1.85],themes:[200,1.4]},                // first price, and how much dearer each next one gets
   eco:2,                                 // money scale of a save; older saves are converted in load()
-  R0:1450, Rc:6, Rq:2.45,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
-  labK:.062, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
+  soft:[.7,.85], R0:1450, Rc:6, Rq:2.4,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
+  labK:.057, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
   trend:240, swap:45, maxActive:6, maxBand:12
@@ -3241,7 +3283,7 @@ function blank(){
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
     song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
-    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, labLv:{}, story:newStory(true)};
+    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
 }
 const shuffled = l => { const a = l.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 // Each new game is dealt its own styles: a few open at once, some for sale in the store, the rest sit this game out.
@@ -3330,6 +3372,7 @@ function load(json){
     for(const k of ['music','sfx']) S.settings[k] = clamp(fin(obj(o.settings)[k]??b.settings[k],b.settings[k]),0,1);
     S.settings = {...obj(o.settings),...S.settings};
     S.charts = arr(o.charts).slice(0,5).map(c=>fixChart(c)).filter(Boolean); if(!S.charts[0]||S.charts[0].city!==cityName(S.city)) S.charts.unshift(newChart());
+    if(!o.soft&&S.city<2) for(const e of S.charts[0].entries) if(!e.mine) e.score = Math.max(1,Math.round(e.score*soft(S.city)*(S.city?1:.85)));   // saves from before the first cities got easier
     const a = o.audition; if(a&&typeof a==='object'&&by('ads',a.ad)){ const ppl = Array.isArray(a.people)?a.people.map(p=>{ const m = fixMus(p); return m&&{...m,active:true,st:{kind:'idle',spot:null,left:0,total:0},price:cap(fin(p.price,100))}; }).filter(Boolean):null;
       S.audition = {ad:a.ad,left:clamp(fin(a.left),0,30),total:clamp(fin(a.total,5),1,30),people:ppl&&ppl.length?ppl:null}; }
     S.challenges = arr(o.challenges).filter(goodCh).slice(0,3).map(c=>({id:str(c.id,'c'+S.chSeq++),kind:c.kind,params:c.params,goal:Math.max(1,cap(c.goal)),have:cap(c.have),reward:{coins:cap(obj(c.reward).coins),insp:cap(obj(c.reward).insp),drinks:cap(obj(c.reward).drinks)},done:!!c.done||fin(c.have)>=c.goal}));
@@ -3368,7 +3411,7 @@ const serialize = () => JSON.stringify(S);
 // ---------- songs ----------
 function repSum(g,t){ let p = 0; S.recent.forEach((x,i)=>{ if(x.g===g&&x.t===t) p += B.rep[i]||0; }); return p; }
 function startSong(g,t){
-  if(S.song) return no('Finish the song you are making first.');
+  if(S.song) return no('One song at a time. Finish this one first.');
   if(!genre(g)||!S.unlocked.genres.includes(g)) return no('You have not unlocked that genre yet.');
   if(!theme(t)||!S.unlocked.themes.includes(t)) return no('You have not unlocked that topic yet.');
   S.song = {phase:'write',genre:g,theme:t,tier:D().match(g,t),left:B.writeT,total:B.writeT,writer:null,band:{},mixer:null,
@@ -3498,14 +3541,15 @@ const labels = () => ST().labels, label = id => ST().label(id);
 const leadId = () => { const c = ST().chapters[S.story.ch]; return S.story.fin||!c ? labels()[(S.city+S.tour)%5].id : c.lead; };
 const labelLv = l => 1+Math.floor(S.rt/60/l.every);
 const labelPow = l => Math.pow(1+B.labK*(labelLv(l)-1),B.labP);
-function rivalTop(c,l){ l = l||label(leadId()); return B.R0*Math.pow(1+c/B.Rc,B.Rq)*labelPow(l); }
+const soft = c => B.soft[c]||1;
+function rivalTop(c,l){ l = l||label(leadId()); return soft(c)*B.R0*Math.pow(1+c/B.Rc,B.Rq)*labelPow(l); }
 const reach = l => l.id===leadId() ? 1 : .8+l.power*.2;
 const labelInfo = () => labels().map(l=>{ const own = S.charts[0]?S.charts[0].entries.filter(e=>e.label===l.id):[]; return {...l,level:labelLv(l),lead:l.id===leadId(),next:Math.max(1,Math.ceil((labelLv(l)*l.every*60-S.rt)/60)),songs:own.length,best:own.length?own[0].score:0,up:nice(100*(Math.pow((1+B.labK*labelLv(l))/(1+B.labK*(labelLv(l)-1)),B.labP)-1))}; });
 const ease = () => 1/(1+.022*Math.max(0,S.tries-6)+.06*Math.max(0,S.tries-24));   // rivals tire if you stay in one city for long, so nobody is ever stuck
 function rival(x,l){ const g = LU.pick(D().genres,rnd), t = LU.pick(D().themes,rnd); return {title:D().songTitle(g.id,t.id,rnd),band:l&&rnd()<.6?LU.pick(l.acts,rnd):D().rivalBand(rnd),label:l?l.id:null,score:Math.max(1,Math.round(x)),mine:false}; }
 const otherLabel = () => LU.pick(labels().filter(l=>l.id!==leadId()),rnd);
 function newChart(){ const R = rivalTop(S.city), L = label(leadId()), e = [], at = [2,5,8];   // the leading label has three songs in every new chart
-  for(let i=0;i<10;i++){ const own = at.includes(i); e.push(rival(R*(1-.074*i)*between(.95,1),own?L:otherLabel())); } e.sort((a,b)=>b.score-a.score); return {city:cityName(S.city),entries:e}; }
+  for(let i=0;i<10;i++){ const own = at.includes(i); e.push(rival(R*(1-(S.city?.074:.086)*i)*between(.95,1),own?L:otherLabel())); } e.sort((a,b)=>b.score-a.score); return {city:cityName(S.city),entries:e}; }
 function rivalMove(){
   const c = S.charts[0], R = rivalTop(S.city)*ease(); if(!c) return;
   for(const e of c.entries) e.score = Math.max(1,Math.round(Math.min(e.score*(e.mine?.92:.94),e.mine?BIG:R)));
@@ -3650,7 +3694,7 @@ const restRate = (m,f) => ((furn(f)||{}).rest||.35)*(1+.15*((S.items[f]||1)-1))*
 function idle(id){ const m = mus(id), w = whyBusy(m); if(w) return no(w); setSt(m); return {ok:true}; }
 function drink(id){
   const m = mus(id); if(!m) return no(whyBusy(m));
-  if(S.drinks<1) return no('No drinks left. Top 10 songs and challenges give you more.');
+  if(S.drinks<1) return no('The fridge is empty. Top 10 songs and challenges fill it up again.');
   if(m.energy>B.bars-.5) return no(`${m.name} is already full of energy.`);
   S.drinks--; m.energy = B.bars; if(m.st.kind==='rest') setSt(m); emit('rested',{mus:id}); return {ok:true};
 }
@@ -3666,17 +3710,19 @@ function courseInfo(id){
 }
 function train(id,cid){
   const x = courseInfo(id).find(i=>i.course.id===cid), m = mus(id); if(!m) return no(whyBusy(m)); if(!x) return no('That course does not exist.'); if(!x.ok) return no(x.why);
-  S.coins -= x.cost; spend(m,x.course.energy); setSt(m,'train','train',x.course.time); m.st.course = cid; m.st.gain = x.gain; return {ok:true,gain:x.gain};
+  S.coins -= x.cost; spend(m,x.course.energy); if(!(x.course.time>0)){ learned(m,x.gain); return {ok:true,gain:x.gain,now:true}; }   // the early courses are over at once, without leaving the sofa
+  setSt(m,'train','train',x.course.time); m.st.course = cid; m.st.gain = x.gain; return {ok:true,gain:x.gain};
 }
-function endTraining(m){
-  const gain = m.st.gain||{}; setSt(m); for(const s in gain) if(SIDS.includes(s)) m.stats[s] = Math.min(capOf(m,s),cap(m.stats[s]+gain[s]));
+function endTraining(m){ const gain = m.st.gain||{}; setSt(m); learned(m,gain); }
+function learned(m,gain){
+  for(const s in gain) if(SIDS.includes(s)) m.stats[s] = Math.min(capOf(m,s),cap(m.stats[s]+gain[s]));
   m.lvl = lvlOf(m); S.stats.trained++; progress('train',()=>1); quest('train',()=>1); emit('trained',{mus:m.id,gain});
 }
 
 // ---------- the band ----------
 const avgStrength = () => { const a = active(); return a.reduce((x,m)=>x+strength(m),0)/Math.max(1,a.length); };
 const adCost = a => Math.max(1,Math.round(cap(B.price*a.cost*Math.pow(Math.max(1,avgStrength()/[1,1.6,2.8][clamp(a.quality,1,3)-1]),1.5))));
-function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
+function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. The stairs are full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
 function audition(id){ const x = adInfo().find(i=>i.ad.id===id); if(!x) return no('That ad does not exist.'); if(!x.ok) return no(x.why); S.coins -= x.cost; S.audition = {ad:id,left:x.ad.time,total:x.ad.time,people:null}; return {ok:true}; }
 const newLimit = q => B.T0*B.limit.base*Math.pow(1+(S.level-1)/B.limit.lv,B.limit.pow)*B.limit.ad[clamp(q,1,3)-1];   // the better known the band, the better the people who turn up
 function fillAudition(){
@@ -3687,21 +3733,21 @@ function fillAudition(){
 }
 function hire(i){
   const a = S.audition, p = a&&a.people&&a.people[i]; if(!p) return no('There is nobody to hire.');
-  if(S.musicians.length>=B.maxBand) return no('The band is full. Let someone go first.');
+  if(S.musicians.length>=B.maxBand) return no('The band is full. The stairs are full. Let someone go first.');
   if(S.coins<p.price) return no(`You need ${LU.fmt(p.price-S.coins)} more coins.`);
   S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
 }
-function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on their way.'); S.audition = null; return {ok:true}; }
+function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on the stairs. There are a lot of stairs.'); S.audition = null; return {ok:true}; }
 const inSong = m => S.song && ['write','record','mix'].includes(S.song.phase) && JOBS[m.st.kind];
 function letGo(id){
-  const m = mus(id); if(!m) return no(whyBusy(m)); if(S.musicians.length<=4) return no('Keep at least four people in the band.');
-  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(m.active&&active().length<=1) return no('Someone has to stay in the room.');
+  const m = mus(id); if(!m) return no(whyBusy(m)); if(S.musicians.length<=4) return no('Three people is not a band, it is a queue. Keep at least four.');
+  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(m.active&&active().length<=1) return no('Someone has to stay in the room. The plants can\'t hold a rhythm.');
   S.musicians = S.musicians.filter(x=>x!==m); return {ok:true};
 }
 function setActive(id,on){
   const m = mus(id); if(!m) return no(whyBusy(m)); if(!!on===m.active) return {ok:true};
-  if(on){ if(active().length>=B.maxActive) return no('Only six people fit in the room. Bench someone first.'); m.active = true; setSt(m); return {ok:true}; }
-  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(active().length<=1) return no('Someone has to stay in the room.');
+  if(on){ if(active().length>=B.maxActive) return no('Only six people fit in the room, and that is without coats. Bench someone first.'); m.active = true; setSt(m); return {ok:true}; }
+  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(active().length<=1) return no('Someone has to stay in the room. The plants can\'t hold a rhythm.');
   m.active = false; setSt(m); return {ok:true};
 }
 
@@ -3954,10 +4000,10 @@ function buildHud(){
   put(wipe($('hud')),[ h('button.fans',{'aria-label':'Fans and charts',onclick:()=>openCharts()}, h('span.badge',null,item('fan',58)),h('span.lvl',null,hud.level = h('b',null,'1')),
       h('span.fbar',null,hud.fbar = h('i')), h('span.ftext',null,hud.ftitle = h('span'),hud.fans = h('b'))),
     h('div.chips',null,chip('coins','coin','Coins. Opens the store',()=>openStore()),
-      chip('insp','insp','Inspiration',()=>U.toast('Inspiration pays for solos. Drag someone onto an instrument to jam for more.')),
-      chip('drinks','drink','Drinks',()=>U.toast('One drink fills one person\'s energy. Win them with hits and challenges.'))),
+      chip('insp','insp','Inspiration',()=>U.toast('Inspiration pays for solos, 30 a go. Drag someone onto an instrument and let them noodle for more.')),
+      chip('drinks','drink','Drinks',()=>U.toast('One drink fills up one person. Don\'t ask what is in it. Win more with hits and challenges.'))),
     h('button.round.menu',{'aria-label':'Menu',onclick:()=>openMenu()},ic('menu',26)),
-    h('div.news',null,hud.city = h('button.tag',{onclick:()=>openCharts()}),hud.trend = h('span.trend')), hud.quest = h('button.quest',{hidden:true,onclick:()=>U.openGoals('story')},item('challenge',26),hud.qtext = h('span'),hud.qn = h('b')) ]);
+    h('div.news',null,hud.city = h('button.tag',{onclick:()=>openCharts()}),hud.trend = h('span.trend')), hud.quest = h('button.quest',{hidden:true,onclick:()=>U.openGoals('story')},item('challenge',26),hud.qtext = h('span'),hud.qn = h('b')), hud.arrow = h('button.goalarrow',{hidden:true,onclick:()=>{ goals = []; goalOff(); U.openGoals(arrowTab); }}) ]);
   const nav = wipe($('nav')); const N = (k,label,icon,fn) => { const b = hud['n_'+k] = h('button.nb.'+k,{onclick:fn},item(icon,56),h('span',null,label),h('i.red')); nav.append(b); };
   N('record','Record','record',()=>U.openGenrePicker()); N('train','Train','train',()=>openTrain()); N('band','Band','band',()=>openBand()); N('chal','Goals','challenge',()=>U.openGoals()); N('store','Store','store',()=>openStore());
   const t = wipe($('tablet')); hud.pts = {}; hud.ptsBox = {};
@@ -3965,6 +4011,14 @@ function buildHud(){
     h('div.tbar',null,['write','record','mix'].map(p=>h('span.tseg.'+p,null,hud['seg_'+p] = h('i'),h('em',null,{write:'Write',record:'Record',mix:'Mix'}[p])))),
     h('div.tstats',null,LU.STATS.map(s=>hud.ptsBox[s.id] = h('span',{style:`--c:${s.color}`},stat(s.id,26),hud.pts[s.id] = h('b',null,'0'))))]);
 }
+// A bouncing arrow at the goals line (or at the Goals button, for challenges) whenever something is finished. It waits until the screen is free.
+let goals = [], goalUntil = 0, arrowTab = 'story';
+U.goalDone = (t,tab) => { goals.push([t,tab]); };
+function goalOff(){ goalUntil = 0; show(hud.arrow,false); cls(hud.quest,'done',false); hud.n_chal.classList.remove('pointed'); }
+function goalTick(free){ const now = performance.now(); if(goalUntil&&(now>goalUntil||!free)){ if(!free&&goalUntil-now>2500) return void show(hud.arrow,false); goalOff(); } if(!free) return; if(goalUntil){ show(hud.arrow,true); return; } const g = goals.shift(); if(!g) return;
+  arrowTab = g[1]||'story'; const nav = arrowTab==='chal'; put(wipe(hud.arrow),[h('span.ptr',{'aria-hidden':'true'},ic('back',34)),h('span',null,h('b',null,nav?'Challenge done! ':'Goal done! '),g[0]),ic('check',24)]); cls(hud.arrow,'low',nav||hud.quest.hidden); cls(hud.quest,'done',!nav); cls(hud.n_chal,'pointed',nav); show(hud.arrow,true); goalUntil = now+7000; aim(); }
+// Down by the buttons: right above Goals, with the arrow over it
+function aim(){ const a = hud.arrow, low = a.classList.contains('low'); a.style.left = a.style.bottom = ''; if(!low) return; const g = $('game').getBoundingClientRect(), n = hud.n_chal.getBoundingClientRect(), w = a.offsetWidth, x = n.left+n.width/2-g.left, l = LU.clamp(x-w/2,12,Math.max(12,g.width-w-12)); a.style.left = l+'px'; a.style.bottom = g.bottom-n.top+34+'px'; a.style.setProperty('--px',x-l+'px'); }
 let moved = false, slowIn = 0, actSig = '', newsSig = '', faceSig = '', lastRoyal = 0;
 U.update = (state,dt) => {
   if(!live){ live = true; actSig = newsSig = faceSig = ''; tw.coins = state.coins; tw.insp = state.insp; tw.fans = state.fans; show($('hud'),true); show($('bottom'),true); if(moved){ moved = false; hud.n_record.focus({preventScroll:true}); } }
@@ -3988,8 +4042,8 @@ function slow(){
   show($('tablet'),!!g); if(g){ text(hud.tname,genre(g.genre).name+' about '+theme(g.theme).name.toLowerCase()); const t = g.phase==='write'?known(g.genre,g.theme):g.tier; if(faceSig!==String(t)){ faceSig = String(t); wipe(hud.tface).append(face(t,38)); if(g.phase!=='write'&&!calm()) bump(hud.tface); } } else faceSig = '';
   action(g,w);
   if(panel&&!holding&&panel.def.sig&&panel.def.sig()!==panel.sig) draw(); if(panel){ if(panel.purse) text(panel.purse,LU.fmt(s.coins)); if(panel.def.tick) panel.def.tick(); }
-  if(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden&&!(g&&g.phase!=='write')&&!holding){ if(!(!g||!g.writer)||!U.storyStep()){ if(pops.length&&!U.sceneOn()&&!dlg) pops.shift()(); } }
-  guide(s,g,w,ready,afford);
+  if(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden&&!(g&&g.phase!=='write')&&!holding){ if(!(!g||!g.writer)||(!U.storyStep()&&!(!g&&!pops.length&&s.seenTips.tour==='due'&&U.tour()))){ if(pops.length&&!U.sceneOn()&&!dlg) pops.shift()(); } }
+  goalTick(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden); if(goalUntil&&hud.arrow.classList.contains('low')) hideGuide(); else guide(s,g,w,ready,afford);
 }
 let shopAt = 0, shopHit = null; function affordable(){ const n = performance.now(); if(n-shopAt>900){ shopAt = n; shopHit = (ask(E.shop)||[]).find?.(x=>x.ok)||null; } return shopHit; }
 function waiting(){ const g = E.state&&E.state.song; if(!g) return null;
@@ -4012,13 +4066,13 @@ function hideGuide(){ if(tip){ wipe($('guide')); if(tip.glow) cls(tip.glow,'puls
 function guide(s,g,w,ready,afford){
   if(panel||dlg||solo||U.sceneOn()||!$('title').hidden) return hideGuide();
   const songs = (s.stats||{}).songs||0, first = songs===0, tired = s.musicians.some(m=>m.active&&m.energy<4&&m.st.kind==='idle');
-  const T = [['start',first&&!g,U.lesson()?'Ready when you are. Tap Record and we\'ll make your first song.':'Tap Record and make some noise!',hud.n_record,true],
-    ['watch',first&&g&&g.phase==='write'&&g.writer,U.lesson()?'See the little icons popping up? Each one is a point for that skill. They all add up on the song\'s board.':'Every pop is a point for the song. Now we wait a few seconds.'],
-    ['solo',g&&g.phase==='record'&&s.insp>=30&&g.left<g.total-2,U.lesson()?'Step 4 of 6. Tap a small face to choose who shows off, then tap Solo. Keep tapping to hold the light in the green.':'Tap Solo! It gives a big boost.'],
-    ['after',!g&&songs===1&&s.seenTips.lesson==='done','That\'s your first song! Next time, put different people in different places and see which numbers grow.',hud.n_band],
-    ['claim',!g&&(s.challenges||[]).some(c=>c.done),'You finished a challenge. Go grab the prize.',hud.n_chal], ['shop',!g&&songs>0&&afford,'You can afford something in the Store. Better gear, better songs.',hud.n_store],
-    ['rest',!g&&songs>0&&tired,'Somebody looks sleepy. Drag them onto the sofa.'], ['jam',!g&&songs>1&&s.insp<30,'Drag someone onto an instrument. Jamming earns inspiration for solos.'],
-    ['limits',!g&&songs>5&&s.musicians.filter(m=>m.active&&atLimit(m)>=2).length>=2,'Some of the band can\'t get much better. Hold auditions: new people have higher limits.',hud.n_band], ['train',!g&&songs>2,'Train makes your players better. Try it between songs.',hud.n_train]];
+  const T = [['start',first&&!g,U.lesson()?'Ready when you are. Tap Record and we\'ll make your first song.':'Big red button. You know you want to.',hud.n_record,true],
+    ['watch',first&&g&&g.phase==='write'&&g.writer,U.lesson()?'See the little icons popping up? Each one is a point for that skill. They all add up on the song\'s board.':'Every pop is a point for the song. Try to look busy for a few seconds.'],
+    ['solo',g&&g.phase==='record'&&s.insp>=30&&g.left<g.total-2,U.lesson()?'Step 4 of 6. Tap a small face to choose who shows off, then tap Solo. Keep tapping to hold the light in the green.':'Tap Solo! It is loud, it is showy, and it is worth a lot of points.'],
+    ['after',!g&&songs===1&&s.seenTips.lesson==='done','That\'s your first song, and nobody called the police! Next time, put people in different places and see which numbers grow.',hud.n_band],
+    ['claim',!g&&(s.challenges||[]).some(c=>c.done),'You finished a challenge. Your prize is going cold.',hud.n_chal], ['shop',!g&&songs>0&&afford,'Your coins are burning a hole in the sofa. Something in the Store is in reach.',hud.n_store],
+    ['rest',!g&&songs>0&&tired,'Somebody is asleep with their eyes open. Drag them onto the sofa.'], ['jam',!g&&songs>1&&s.insp<30,'Out of ideas? Drag someone onto an instrument. Noodling earns inspiration for solos.'],
+    ['limits',!g&&songs>5&&s.musicians.filter(m=>m.active&&atLimit(m)>=2).length>=2,'Some of the band have learned all they can hold. Hold auditions: new people have higher limits.',hud.n_band], ['train',!g&&songs>2,'Train makes your players better. There are buckets involved.',hud.n_train]];
   const now = performance.now();
   if(tip){ const t = T.find(x=>x[0]===tip.k); if(!t||!t[1]){ if(now-tip.at>1500||!t[1]){ if(tip.k!=='start') learn(tip.k); hideGuide(); tipWait = now+(first?800:9000); } } return; }
   if(now<tipWait) return; const t = T.find(x=>x[1]&&(x[4]||!seen(x[0]))); if(!t) return;
@@ -4034,13 +4088,13 @@ function openPick(){ openPanel({id:'pick',section:'record',title:'New song',icon
   sig:()=>JSON.stringify([choice,E.state.trend&&E.state.trend.hot,E.state.level]),
   render(b,f){ const gi = E.genreInfo(), ti = E.themeInfo(choice.g), both = choice.g&&choice.t, more = kind => { const n = (E.state.forSale[kind]||[]).length; return n?h('button.gmore',{'data-k':'more'+kind,onclick:()=>openStore('styles')},item('store',26),h('span',null,n+' more in the Store')):null; };
     b.classList.add('split');
-    put(b,[U.coach(1)||strip('pick','Pick a genre and a topic. A big grin means they fit.'),
-      h('div.cols',null,h('div.col',null,h('h3',null,'Genre'),h('div.grid.genres',{'data-scroll':'g'},gi.filter(x=>x.open).map(x=>{ const g = genre(x.genre), on = g.id===choice.g; return h('button.gcard',{class:on?'on':'','data-k':'g'+g.id,'aria-pressed':on?'true':'false',style:`--c:${family(g.family).color}`,onclick:()=>{ choice.g = g.id; draw(); }},h('span',null,g.name),x.hot&&h('em.flag.hot',null,ic('hot',18),'Hot'),x.cold&&h('em.flag.cold',null,ic('cold',16),'Cold')); }),
+    put(b,[U.coach(1)||strip('pick','Pick a genre and a topic. A big grin means they were made for each other.'),
+      h('div.cols',null,h('div.col',null,h('h3',null,'Genre'),h('div.grid.genres',{'data-scroll':'g'},gi.filter(x=>x.open).map(x=>{ const g = genre(x.genre), on = g.id===choice.g; return h('button.gcard',{class:on?'on':'','data-k':'g'+g.id,'aria-pressed':on?'true':'false',style:`--c:${family(g.family).color}`,onclick:()=>{ choice.g = g.id; draw(); }},h('span',null,g.name),x.hot&&h('em.flag.hot',{'aria-label':'Hot'},ic('hot',18),h('span.fl',null,'Hot')),x.cold&&h('em.flag.cold',{'aria-label':'Cold'},ic('cold',16),h('span.fl',null,'Cold'))); }),
            more('genres'))),
         h('div.col',null,h('h3',null,'Topic'),h('div.grid.themes',{'data-scroll':'t'},ti.filter(x=>x.open).map(x=>{ const t = theme(x.theme), on = t.id===choice.t; return h('button.tcard',{class:on?'on':'','data-k':'t'+t.id,'aria-pressed':on?'true':'false',onclick:()=>{ choice.t = t.id; draw(); }},face(x.tier,32),h('span',null,t.name),x.recent&&h('em.flag.again',{title:'You did this lately',role:'img','aria-label':'You did this lately'},ic('again',18))); }),
            more('themes'))))]);
     const t = ti.find(x=>id(x.theme)===choice.t)||{}, gx = gi.find(x=>id(x.genre)===choice.g)||{};
-    put(f,[h('div.sum',null,face(both?t.tier:null,44),h('p',null,h('b',null,(choice.g?genre(choice.g).name:'Any genre')+' + '+(choice.t?theme(choice.t).name:'any topic')),h('small',null,!both?(choice.g?'Now pick a topic':choice.t?'Now pick a genre':'Whatever you feel like'):t.recent?'You did this lately. Fans get bored of repeats.':gx.cold?'Out of fashion right now':t.tier==null?'New pair. Try it to find out!':FACES[t.tier]+(gx.hot?', and hot right now':'')))),
+    put(f,[h('div.sum',null,face(both?t.tier:null,44),h('p',null,h('b',null,(choice.g?genre(choice.g).name:'Any genre')+' + '+(choice.t?theme(choice.t).name:'any topic')),h('small',null,!both?(choice.g?'Now pick a topic':choice.t?'Now pick a genre':'Whatever you feel like'):t.recent?'You did this one lately. Fans notice. Fans have notebooks.':gx.cold?'Out of fashion right now':t.tier==null?'Never been tried. What could go wrong?':FACES[t.tier]+(gx.hot?', and hot right now':'')))),
       btn('Next',{cls:'big white',k:'go',why:both?'':choice.g?'Pick a topic first.':choice.t?'Pick a genre first.':'Pick a genre and a topic first.',fn:()=>openWriter(choice.g,choice.t)})]); } }); }
 const JOB = {idle:'Free',rest:'Resting',jam:'Jamming',write:'Writing',play:'Recording',mix:'Mixing',train:'Training'};
 function whyNot(m){ if(m.st.kind==='train') return `${m.name} is training`; if(['write','play','mix'].includes(m.st.kind)) return `${m.name} is busy`; if(m.energy<1) return `${m.name} is out of energy`; return ''; }
@@ -4052,28 +4106,29 @@ const uses = (what,stats) => { const l = [...new Set(stats)]; return h('h3.uses'
 function people(b,stats,sel,choose){
   b.append(h('div.people',null,actives().map(m=>{ const why = whyNot(m); return h('div.pwrap',null,h('button.person',{class:(m.id===sel?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':m.id===sel?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } choose(m.id); draw(); }},
     bust(m,66),h('span.pinfo',null,h('b',null,m.name),h('span.pst',null,[...new Set(stats)].map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,why.replace(m.name+' is ','').replace(/^./,c=>c.toUpperCase())):pips(m))),m.energy<1&&drinkBtn(m)); }))); }
-const pickOne = () => actives().some(m=>!whyNot(m)) ? 'Tap a person first.' : 'Everyone is too tired or busy. Give them a rest first.';
+const pickOne = () => actives().some(m=>!whyNot(m)) ? 'Tap a person first.' : 'Everyone is too tired or busy. Even the plants. Let them rest first.';
 const peopleSig = () => actives().map(m=>[m.id,Math.floor(m.energy),m.st.kind]).join()+E.state.drinks;
 function openWriter(g,t){ let sel = null; const has = !!E.state.song;
   openPanel({id:'writer',section:'record',title:'Who writes it?',icon:item('desk',44),back:has?null:openPick,wait:has,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(2)||strip('writer','Look at the two numbers next to each person. Who should write this one?'),uses('Writing',['lyr','cre'])]); people(b,['lyr','cre'],sel,x=>sel = x);
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(2)||strip('writer','Compare the two numbers next to each person. Who gets the pencil?'),uses('Writing',['lyr','cre'])]); people(b,['lyr','cre'],sel,x=>sel = x);
       f.append(btn('Start writing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(!E.state.song&&!act(ask(E.startSong,g,t))) return; if(!act(ask(E.setWriter,sel),'phase')){ slow(); return; } learn('pick'); learn('writer'); closePanel(true); }})); } }); }
 function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.genre); let band = {};
   const owned = i => !E.state.items||E.state.items[i]>0; let slot = G.slots.find(owned)||G.slots[0];
   // Who played what last time: the player's own choice, not ours
   const usual = () => { const o = {}, u = E.state.usual||{}; for(const i of G.slots) if(owned(i)&&mus(u[i])&&mus(u[i]).active&&!whyNot(mus(u[i]))&&!Object.values(o).includes(u[i])) o[i] = u[i]; return o; };
   openPanel({id:'line',section:'band',title:'Line-up',icon:item('band',44),cls:'wide',wait:true,sig:peopleSig,
-    render(b,f){ for(const k in band) if(whyNot(mus(band[k]))) delete band[k]; const need = inst(slot).stats, v = (m,i) => inst(i).stats.reduce((a,s)=>a+(m.stats[s]||0),0);
-      put(b,[U.coach(3)||strip('line','Tap an instrument, then tap who plays it.'),
+    render(b,f){ for(const k in band) if(whyNot(mus(band[k]))) delete band[k]; const placed = Object.values(band).filter(Boolean).length, spare = actives().filter(m=>!whyNot(m)&&!Object.values(band).includes(m.id)).length, need = inst(slot).stats, v = (m,i) => inst(i).stats.reduce((a,s)=>a+(m.stats[s]||0),0);
+      put(b,[U.coach(3)||strip('line','Pick an instrument, then pick who plays it. Nobody can play two at once. The drummer tried.'),
+        h('h3.lstep',null,h('i',null,'1'),h('span',null,'Pick an instrument'),h('small.lhelp',null,!placed?'Nobody has a job yet':spare?(spare===1?'One person still has nothing to do':spare+' people still have nothing to do'):'Everybody has a job. Time to record!')),
         h('div.slots',null,G.slots.map(i=>{ const m = mus(band[i]), I2 = inst(i), ok = owned(i); return h('button.slot',{class:(i===slot?'on ':'')+(m?'':'none ')+(ok?'':'shut'),'data-k':'s'+i,'aria-pressed':i===slot?'true':'false','aria-label':I2.name+', '+(m?m.name:ok?'empty':'not owned'),onclick:()=>{ if(!ok){ sfx('error'); return U.toast(`You don't own ${I2.name.toLowerCase()} yet. Look in the Store.`,'bad'); } slot = i; draw(); }},
-            h('span.stop',null,item(i,38),h('b',null,I2.name)),m?bust(m,62):h('span.hole',null,ok?ic('plus',28):ic('lock',26)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name:ok?'Empty':'Not owned')); })),
-        uses(inst(slot).name,need),
-        h('div.tray',{'data-scroll':'tray'},actives().map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; if(!was) slot = G.slots.find(i=>owned(i)&&!band[i]&&actives().some(x=>!whyNot(x)&&!Object.values(band).includes(x.id)))||slot; } draw(); }},
-          bust(m,56),h('b',null,m.name.split(' ')[0]),h('span.pst',null,need.map(s=>h('span',null,stat(s,20),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,m.energy<1?'No energy':JOB[m.st.kind]):pips(m),at&&h('em.at',null,item(at,22))),m.energy<1&&drinkBtn(m)); }))]);
-      const n = Object.values(band).filter(Boolean).length, last = usual(), nl = Object.keys(last).length; if(nl&&Object.keys(last).some(i=>band[i]!==last[i])) f.append(btn('Same as last time',{cls:'white',k:'last',fn:()=>{ band = {...last}; slot = G.slots.find(i=>owned(i)&&!band[i])||G.slots[0]; draw(); }})); f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'You need at least one player.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
+            h('span.stop',null,item(i,34),h('b',null,I2.name)),m?bust(m,46):h('span.hole',null,ok?ic('plus',22):ic('lock',20)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name:ok?'Empty':'Not owned')); })),
+        h('div.lwho',{style:`--at:${G.slots.indexOf(slot)}`},h('h3.lstep',null,h('i',null,'2'),h('span',null,mus(band[slot])?mus(band[slot]).name.split(' ')[0]+' is on '+inst(slot).name.toLowerCase():'Who is on '+inst(slot).name.toLowerCase()+'?'),h('small.lneed',null,'It uses ',need.map((s,i)=>[i?h('span',null,' and '):null,h('span.sk',null,stat(s,24),LU.stat(s).name)])),mus(band[slot])&&btn('Take off',{cls:'small white',k:'off',fn:()=>{ delete band[slot]; draw(); }})),
+        h('div.tray',{'data-scroll':'tray'},actives().map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':at?'placed ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; if(!was) slot = G.slots.find(i=>owned(i)&&!band[i]&&actives().some(x=>!whyNot(x)&&!Object.values(band).includes(x.id)))||slot; } draw(); }},
+          bust(m,54),h('span.tpn',null,h('b',null,m.name.split(' ')[0]),pips(m)),h('span.pst',null,need.map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.job.no',null,m.energy<1?'No energy':JOB[m.st.kind]):at===slot?h('small.job.here',null,'On this'):at?h('small.job',null,item(at,20),'On '+inst(at).name.toLowerCase()):h('small.job.free',null,'Free')),m.energy<1&&drinkBtn(m)); })))]);
+      const n = Object.values(band).filter(Boolean).length, last = usual(), nl = Object.keys(last).length; if(nl&&Object.keys(last).some(i=>band[i]!==last[i])) f.append(btn('Same as last time',{cls:'white',k:'last',fn:()=>{ band = {...last}; slot = G.slots.find(i=>owned(i)&&!band[i])||G.slots[0]; draw(); }})); f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'Somebody has to play something.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
 function openMixer(){ if(!E.state.song) return; let sel = null;
   openPanel({id:'mixer',section:'store',title:'Who mixes it?',icon:item('console',44),wait:true,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(5)||strip('mixer','Mixing adds polish. Who has the best ear?'),uses('Mixing',['pol'])]); people(b,['pol'],sel,x=>sel = x);
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(5)||strip('mixer','Mixing is where it stops sounding like a stairwell. Who has the best ear?'),uses('Mixing',['pol'])]); people(b,['pol'],sel,x=>sel = x);
       f.append(btn('Start mixing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(act(ask(E.setMixer,sel),'phase')){ learn('mixer'); closePanel(true); } }})); } }); }
 let earned = {}, titleDraft = '';
 const newTitle = () => { const g = E.state.song; return D().songTitle(g.genre,g.theme,LU.rng(Math.random()*4294967296)); };
@@ -4084,11 +4139,11 @@ function openResults(){ const g = E.state.song; if(!g) return; if(!titleDraft) t
     render(b,f){ put(b,[U.coach(6),h('div.wrapup',null,h('div.podium',null,[1,0,2].map(i=>top[i]&&h('div.step.p'+i,null,full(top[i],i?84:104,i?104:128,i?'idle':'cheer'),h('b',null,top[i].name.split(' ')[0]),h('span.block',null,any?LU.fmt(earned[top[i].id]||0)+' pts':String(i+1))))),
         h('div.tally',null,h('div.verdict',null,face(g.tier,46),h('p',null,h('b',null,FACES[g.tier]||''),h('small',null,genre(g.genre).name+' + '+theme(g.theme).name))),
           LU.STATS.map((s,i)=>h('div.trow',{style:`--c:${s.color};--d:${i*90}ms;--w:${(g.points[s.id]||0)/max}`},stat(s.id,28),h('span.meter',null,h('i')),h('b',null,LU.fmt(g.points[s.id]||0)))))),
-        !U.lesson()&&strip('name','Give it a name. Or roll the dice!')]);
+        !U.lesson()&&strip('name','Give it a name. Or let the dice do it, like the professionals.')]);
       const inp = h('input.field',{type:'text',maxlength:'40','data-k':'name','aria-label':'Song title',autocomplete:'off',spellcheck:'false',enterkeyhint:'done',oninput:()=>titleDraft = inp.value,onkeydown:e=>{ if(e.key==='Enter') go(); }}); inp.value = titleDraft;
-      const go = () => { const t = inp.value.trim().replace(/\s+/g,' '); if(!t){ sfx('error'); U.toast('Your song needs a name.','bad'); inp.focus(); return; } release(t); };
+      const go = () => { const t = inp.value.trim().replace(/\s+/g,' '); if(!t){ sfx('error'); U.toast('Your song needs a name. "Untitled" is taken.','bad'); inp.focus(); return; } release(t); };
       put(f,[h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random title','data-k':'dice',onclick:()=>{ titleDraft = newTitle(); inp.value = titleDraft; }},ic('dice',30))),btn('Release',{cls:'big white',k:'go',fn:go})]); } }); }
-function release(title){ const cityWas = (ask(E.cityInfo)||{}).name, r = ask(E.release,title); if(!act(r)) return; learn('name'); if(U.lesson()) E.state.seenTips.lesson = 'done'; titleDraft = ''; earned = {}; openRelease(r.result,cityWas); }
+function release(title){ const cityWas = (ask(E.cityInfo)||{}).name, r = ask(E.release,title); if(!act(r)) return; learn('name'); if(U.lesson()){ E.state.seenTips.lesson = 'done'; E.state.seenTips.tour = 'due'; } titleDraft = ''; earned = {}; openRelease(r.result,cityWas); }
 function openRelease(r,cityWas){
   const lists = E.state.charts||[], ch = lists.find(c=>c.city===(r.city&&r.city.name||r.city)&&c.entries.some(e=>e.mine&&e.title===r.title))||lists.find(c=>c.entries.some(e=>e.mine&&e.title===r.title))||lists[0]||{entries:[]};
   const rows = (r.chart&&r.chart.length?r.chart:ch.entries).slice(0,10), at = r.rank?rows.findIndex(e=>e.mine&&e.title===r.title):-1, H = innerWidth<701?32:38; let timers = [], done = false;
@@ -4102,7 +4157,7 @@ function openRelease(r,cityWas){
       const tags = h('div.rtags',null,h('span.tag',null,face(r.tier,24),FACES[r.tier]),r.hot&&h('span.tag.hot',null,ic('hot',18),'Hot genre'),r.cold&&h('span.tag.cold',null,ic('cold',18),'Cold genre'),r.repeat&&h('span.tag',null,ic('again',18),'Too soon again'));
       const revs = (r.reviews||[]).map((v,i)=>h('div.review',{style:`--c:${['#8fe3ff','#ffd76b'][i%2]}`},h('p',null,v.text),h('small',null,v.who)));
       const payRows = (r.pay&&r.pay.length?r.pay:[{name:'Song sales',coins:r.coins}]).map(p=>h('div.prow',{class:p.id&&p.id!=='sales'?'bonus wait':'wait'},h('span',null,p.name),h('b',null,'+'+LU.fmt(p.coins))));
-      const sum = h('b',null,'0'), pay = h('div.pay',null,h('div.ptotal',null,item('coin',46),sum,h('small',null,'coins')),payRows); let paid = 0;
+      const sum = h('b',null,'0'), pay = h('div.pay',null,h('div.ptotal',null,item('coin',46),sum,h('span.sr',null,'coins')),payRows); let paid = 0;
       const addPay = i => { const from = paid; paid += (r.pay&&r.pay[i]||{coins:r.coins}).coins; reveal(payRows[i]); const to = paid, t0 = performance.now(); (function up(){ const k = Math.min(1,(performance.now()-t0)/420); if(paid!==to||done) return; text(sum,LU.fmt(from+(to-from)*k)); if(k<1) requestAnimationFrame(up); })(); };
       const loot = h('div.loot',null,[['fan',r.fans,'fans'],['insp',r.insp,'inspiration'],['drink',r.drinks,r.drinks===1?'drink':'drinks']].filter(x=>x[1]).map(x=>h('span',null,item(x[0],34),h('b',null,'+'+LU.fmt(x[1])),h('small',null,x[2]))));
       const city = r.newCity&&h('div.newcity',null,ic('city',44),h('p',null,h('b',null,'Next stop: '+cityName(r.newCity)),h('small',null,'You topped the chart. A new city wants you!')));
@@ -4127,13 +4182,13 @@ function openSong(){ const g = E.state.song; if(!g) return U.openGenrePicker(); 
       put(b,[h('div.sum.card',null,face(t,52),h('p',null,h('b',null,genre(g.genre).name+' + '+theme(g.theme).name),h('small',null,t==null?'We will know how it fits soon':FACES[t]))),
         h('div.tray',null,m.map(([r,x])=>h('div.tp',null,bust(mus(x),56),h('b',null,mus(x).name.split(' ')[0]),h('small',null,r))),Object.entries(g.band||{}).filter(e=>mus(e[1])).map(([i,x])=>h('div.tp',null,bust(mus(x),56),h('b',null,mus(x).name.split(' ')[0]),h('small',null,inst(i).name)))),
         h('p.note',null,({write:'Being written',record:'Being recorded',mix:'Being mixed'})[g.phase]?({write:'Being written',record:'Being recorded',mix:'Being mixed'})[g.phase]+' right now.':'Waiting for you.')]);
-      put(f,[btn('Scrap it',{cls:'red',fn:()=>sure('Scrap this song?','The work so far is thrown away.','Scrap it',()=>{ if(act(ask(E.scrapSong))) closePanel(); })}),btn('Keep going',{cls:'big white',fn:()=>closePanel()})]); } }); }
+      put(f,[btn('Scrap it',{cls:'red',fn:()=>sure('Scrap this song?','It goes in the bin with the lint. The energy you used is gone too.','Scrap it',()=>{ if(act(ask(E.scrapSong))) closePanel(); })}),btn('Keep going',{cls:'big white',fn:()=>closePanel()})]); } }); }
 
 // ---------- solo ----------
 function startSolo(m,i){ if(!act(ask(E.soloStart,m.id))) return; learn('solo'); soloPick = null; hideGuide();
   const box = wipe($('solo')), N = 18, leds = []; const st = solo = {m,i,v:.12,left:7,green:0,on:false,over:false,taps:0,kick:0,wait:4,last:performance.now(),lastTap:0};
   const cv = h('canvas.star',{'aria-hidden':'true'}), led = h('div.led',{role:'img','aria-label':'Power meter. Stay in the green.'}); for(let k=0;k<N;k++){ const f = (k+.5)/N, e = h('i',{class:f<.45?'b':f<.8?'g':'r'}); leds.push(e); led.prepend(e); }
-  const time = h('i'), msg = h('p.smsg',{role:'status'},'Tap to start. Stay in the green!'), tap = h('button.tap',{'data-quiet':true,'aria-label':'Tap'},h('span',null,'TAP')), sc = h('b',null,'0%');
+  const time = h('i'), msg = h('p.smsg',{role:'status'},'Tap to start. Green is good. Red is your uncle at a wedding.'), tap = h('button.tap',{'data-quiet':true,'aria-label':'Tap'},h('span',null,'TAP')), sc = h('b',null,'0%');
   put(box,[h('div.beam.b1'),h('div.beam.b2'),h('div.stop1',null,h('b.sname',null,m.name),h('span.time',{'aria-label':'Time left'},time)),h('div.stage',null,led,cv,h('div.score',null,h('small',null,'In the green'),sc)),msg,tap,h('p.keys',null,'Mouse, finger or Space')]); box.hidden = false; box.className = ''; tap.focus({preventScroll:true});
   const d = dpr(); let W = 0, Hh = 0; const size = () => { const r = cv.getBoundingClientRect(); W = r.width; Hh = r.height; cv.width = W*d; cv.height = Hh*d; }; size(); addEventListener('resize',size); const g = cv.getContext('2d');
   const zone = () => st.v>=.8?'r':st.v>=.45?'g':'b';
@@ -4158,17 +4213,17 @@ const topStat = list => Math.max(1,...list.flatMap(m=>LU.STATS.map(s=>m.stats[s.
 const place = m => m.st.kind==='rest'?'Resting on the '+((furn(m.st.spot)||{}).name||'sofa').toLowerCase():m.st.kind==='jam'?'Jamming on '+inst(m.st.spot).name.toLowerCase():m.st.kind==='idle'?(m.active?'Hanging out':'On the bench'):JOB[m.st.kind];
 function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Band',icon:item('band',44),cls:'wide',sig:()=>E.state.musicians.map(m=>[m.id,Math.floor(m.energy),m.st.kind,m.active]).join()+!!E.state.audition+!!(E.state.audition&&E.state.audition.people),
   render(b,f){ const l = E.state.musicians, on = l.filter(m=>m.active), off = l.filter(m=>!m.active), card = m => { const best = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2); return h('button.mcard',{'data-k':'m'+m.id,style:`--fam:${family(m.family).color}`,onclick:()=>U.openMusician(m.id)},bust(m,78),h('b',null,m.name),h('span.pst',null,best.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),atLimit(m)>1&&h('span.lim',null,atLimit(m)+' limits reached'),pips(m),h('small',null,JOB[m.st.kind]==='Free'&&!m.active?'Bench':JOB[m.st.kind])); };
-    put(b,[h('h3',null,'In the room ',h('span.count',null,on.length+' of 6')),h('div.mgrid',null,on.map(card)),h('h3',null,'On the bench ',h('span.count',null,l.length+' of 12 in the band')),off.length?h('div.mgrid',null,off.map(card)):empty('Nobody is waiting. Hold auditions to find new players.')]);
+    put(b,[h('h3',null,'In the room ',h('span.count',null,on.length+' of 6')),h('div.mgrid',null,on.map(card)),h('h3',null,'On the bench ',h('span.count',null,l.length+' of 12 in the band')),off.length?h('div.mgrid',null,off.map(card)):empty('Nobody on the stairs. Hold auditions to find new people.')]);
     const a = E.state.audition; f.append(btn(a&&a.people?'Meet the new people':a?'Auditions running':'Hold auditions',{cls:'big white'+(a&&a.people?' pulse':''),k:'aud',icon:ic('plus',22),fn:openAudition})); } }); }
 function restSpot(m){ let r = null; for(const x of (D().furniture||[]).filter(x=>E.state.items[x.id]).sort((a,b)=>b.rest-a.rest)){ r = ask(E.rest,m.id,x.id); if(r&&r.ok) return r; } return r; }
 U.openMusician = mid => { const m0 = mus(mid); if(!m0) return; openPanel({id:'mus',section:'band',title:m0.name,cls:'mus',back:openBand,sig:()=>{ const m = mus(mid); return m?[Math.floor(m.energy*2),m.st.kind,m.active,E.state.drinks,LU.STATS.map(s=>m.stats[s.id])].join():'gone'; },
   render(b,f){ const m = mus(mid); if(!m){ b.append(empty('They left the band.')); return; } const q = quirk(m.quirk), busy = ['write','play','mix','train'].includes(m.st.kind), at = place(m);
     put(b,[h('div.mustop',null,h('div.poster',{style:`--fam:${family(m.family).color}`},full(m,150,190,m.energy<1?'tired':'idle'),h('em',null,family(m.family).name)),h('div.musr',null,h('div.eline',null,ic('bolt',22),pips(m),h('small',null,at)),h('p.goodat',null,'Best at ',goodAt(m)),statRows(m,topStat(E.state.musicians)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)))]);
     const rest = m.st.kind==='rest'||m.st.kind==='jam';
-    f.classList.add('acts'); put(f,[btn('Drink',{cls:'mint',icon:item('drink',28),after:h('small',null,'x'+LU.fmt(E.state.drinks)),why:E.state.drinks<1?'No drinks left. Win them with hits and challenges.':m.energy>=6.900?m.name+' is already full of energy.':'',fn:()=>{ if(act(ask(E.drink,mid),'drink')) draw(); }}),
+    f.classList.add('acts'); put(f,[btn('Drink',{cls:'mint',icon:item('drink',28),after:h('small',null,'x'+LU.fmt(E.state.drinks)),why:E.state.drinks<1?'The fridge is empty. Win drinks with hits and challenges.':m.energy>=6.900?m.name+' is already full of energy.':'',fn:()=>{ if(act(ask(E.drink,mid),'drink')) draw(); }}),
       rest?btn('Stop',{cls:'white',fn:()=>{ if(act(ask(E.idle,mid))) draw(); }}):btn('Rest',{cls:'white',icon:item('sofa',28),why:busy?m.name+' is busy.':!m.active?m.name+' is on the bench. Bring them in first.':'',fn:()=>{ if(act(restSpot(m),'tap')) draw(); }}),
       btn('Train',{cls:'green',icon:item('train',28),fn:()=>openTrain(mid)}), m.active?btn('Bench',{cls:'white',why:busy?m.name+' is busy.':'',fn:()=>{ if(act(ask(E.setActive,mid,false))) draw(); }}):btn('Bring in',{cls:'white',fn:()=>{ if(act(ask(E.setActive,mid,true))) draw(); }}),
-      btn('Let go',{cls:'red',why:busy?m.name+' is busy.':'',fn:()=>sure(`Let ${m.name} go?`,'They leave the band for good.','Let go',()=>{ if(act(ask(E.letGo,mid))) openBand(); },'Stay')})]); } }); };
+      btn('Let go',{cls:'red',why:busy?m.name+' is busy.':'',fn:()=>sure(`Let ${m.name} go?`,'They take their mug with them. This is for good.','Let go',()=>{ if(act(ask(E.letGo,mid))) openBand(); },'Stay')})]); } }); };
 let trainee = null;
 function openTrain(mid){ trainee = mid||trainee; if(!mus(trainee)) trainee = id(actives().sort((a,b)=>b.energy-a.energy)[0]); 
   openPanel({id:'train',section:'train',title:'Train',icon:item('train',44),cls:'wide tall',sig:()=>[trainee,peopleSig(),E.state.musicians.length,(ask(E.courseInfo,trainee)||[]).map?.(c=>c.ok).join()].join(),
@@ -4176,15 +4231,15 @@ function openTrain(mid){ trainee = mid||trainee; if(!mus(trainee)) trainee = id(
       put(b,[h('div.tabs',{'data-scroll':'tabs'},E.state.musicians.map(x=>h('button',{class:x.id===m.id?'on':'','data-k':'w'+x.id,'aria-pressed':x.id===m.id?'true':'false','aria-label':x.name,onclick:()=>{ trainee = x.id; draw(); }},bust(x,50),x.st.kind==='train'&&h('i.tick',null,ic('clock',18))))),
         h('div.trhead',null,h('b',null,m.name),h('span.pst',null,LU.STATS.map(s=>h('span',{class:full100(m,s.id)?'capped':''},stat(s.id,22),LU.fmt(m.stats[s.id]),h('small',null,full100(m,s.id)?'Limit':'/ '+LU.fmt(limit(m,s.id)))))),pips(m)),
         purse(),tr&&h('div.wait',null,ic('clock',26),h('span.meter',null,panel.bar = h('i')),panel.tl = h('b',null,secs(m.st.left))),
-        h('div.courses',{'data-scroll':'courses'},list.filter(c=>c.open!==false||c.level===shut).map(c=>{ const k = typeof c.course==='object'?c.course:find(D().courses,c.course); return h('div.course',{class:c.ok?'':'off'},h('div',null,h('b',null,k.name),h('p',null,k.desc),h('span.pst',null,Object.entries(c.gain||{}).map(([s,n])=>h('span.gain',null,stat(s,24),'+'+LU.fmt(n))),h('span',null,ic('clock',18),k.time+' s'),h('span',null,ic('bolt',18),String(k.energy)))),
+        h('div.courses',{'data-scroll':'courses'},list.filter(c=>c.open!==false||c.level===shut).map(c=>{ const k = typeof c.course==='object'?c.course:find(D().courses,c.course); return h('div.course',{class:c.ok?'':'off'},h('div',null,h('b',null,k.name),h('p',null,k.desc),h('span.pst',null,Object.entries(c.gain||{}).map(([s,n])=>h('span.gain',null,stat(s,24),'+'+LU.fmt(n))),h('span',null,ic('clock',18),k.time>0?k.time+' s':'Instant'),h('span',null,ic('bolt',18),String(k.energy)))),
           h('div.buy',null,btn('',{cls:'white',k:'c'+k.id,aria:`${k.name}, ${LU.fmt(c.cost)} coins`,icon:c.cost?money('coin',c.cost):h('b',null,'Free'),why:c.ok?'':c.why||'Not right now',fn:()=>{ if(act(ask(E.train,m.id,k.id),'buy')) draw(); }}),!c.ok&&!tr&&h('small.why',null,c.why))); }))]); },
     tick(){ const m = mus(trainee); if(m&&m.st.kind==='train'&&panel.bar){ panel.bar.style.transform = `scaleX(${1-m.st.left/m.st.total})`; text(panel.tl,secs(m.st.left)); } } }); }
 function openAudition(){ openPanel({id:'aud',section:'band',title:'Auditions',icon:item('band',44),cls:'wide',back:openBand,sig:()=>{ const a = E.state.audition; return [a?a.people?a.people.map(p=>p.id||p.name).join():'run':'none',(ask(E.adInfo)||[]).map?.(x=>x.ok).join(),a&&a.people?a.people.map(p=>E.state.coins>=p.price).join():''].join('|'); },
   render(b,f){ const a = E.state.audition; if(a&&a.people){ const mx = topStat([...E.state.musicians,...a.people]);
-      put(b,[purse(),h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=12?'The band is full. Let someone go first.':E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,full(p,104,132,'idle')),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
+      put(b,[purse(),h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=12?'The band is full. The stairs are full. Let someone go first.':E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,full(p,104,132,'idle')),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
       f.append(btn('Pass on them',{cls:'white',fn:()=>{ if(act(ask(E.passAudition))) draw(); }})); return; }
-    if(a){ put(b,[h('div.waiting',null,item('band',90),h('b',null,'People are on their way up the stairs'),h('span.meter',null,panel.bar = h('i')),h('p.note',null,'You can close this and keep playing.'))]); return; }
-    put(b,[purse(),h('p.note',null,'Pay for an ad and three people turn up. Better ads bring people with higher limits, and so does a higher fan level.'),h('div.courses',null,ask(E.adInfo).map(x=>{ const k = typeof x.ad==='object'?x.ad:find(D().ads,x.ad); return h('div.course',{class:x.ok?'':'off'},h('div',null,h('b',null,k.name,' ',h('span.stars',{role:'img','aria-label':'Quality '+k.quality+' of 3'},[1,2,3].map(n=>h('i',{class:n<=k.quality?'on':''})))),h('p',null,k.desc),h('span.pst',null,h('span',null,ic('clock',18),k.time+' s'),h('span',null,'Limits add up to about '+LU.fmt(x.limit)))),h('div.buy',null,btn('',{cls:'white',k:'a'+k.id,aria:k.name+', '+LU.fmt(x.cost)+' coins',icon:x.cost?money('coin',x.cost):h('b',null,'Free'),why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.audition,k.id),'buy')) draw(); }}),!x.ok&&h('small.why',null,x.why))); }))]); },
+    if(a){ put(b,[h('div.waiting',null,item('band',90),h('b',null,'Three hopefuls are on their way up the stairs'),h('span.meter',null,panel.bar = h('i')),h('p.note',null,'You can close this and get on with things. They\'ll knock.'))]); return; }
+    put(b,[purse(),h('p.note',null,'Pay for an ad and three people turn up, one of them on purpose. Better ads bring people with higher limits, and so does a higher fan level.'),h('div.courses',null,ask(E.adInfo).map(x=>{ const k = typeof x.ad==='object'?x.ad:find(D().ads,x.ad); return h('div.course',{class:x.ok?'':'off'},h('div',null,h('b',null,k.name,' ',h('span.stars',{role:'img','aria-label':'Quality '+k.quality+' of 3'},[1,2,3].map(n=>h('i',{class:n<=k.quality?'on':''})))),h('p',null,k.desc),h('span.pst',null,h('span',null,ic('clock',18),k.time+' s'),h('span',null,'Limits add up to about '+LU.fmt(x.limit)))),h('div.buy',null,btn('',{cls:'white',k:'a'+k.id,aria:k.name+', '+LU.fmt(x.cost)+' coins',icon:x.cost?money('coin',x.cost):h('b',null,'Free'),why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.audition,k.id),'buy')) draw(); }}),!x.ok&&h('small.why',null,x.why))); }))]); },
   tick(){ const a = E.state.audition; if(a&&!a.people&&panel.bar) panel.bar.style.transform = `scaleX(${1-a.left/a.total})`; } }); }
 
 // ---------- challenges, store, charts ----------
@@ -4192,7 +4247,7 @@ function rewards(r){ return h('span.pst',null,[['coin',r.coins],['insp',r.insp],
 const challengeSig = () => JSON.stringify((E.state.challenges||[]).map(c=>[c.id,Math.floor(c.have),c.done]));
 function challenges(b){ put(b,[(E.state.challenges||[]).map(c=>{ const fr = LU.clamp(c.have/c.goal,0,1); return h('div.course.chal',{class:c.done?'done':''},h('div',null,h('b',null,D().challengeText(c)),h('div.wait',null,h('span.meter',null,h('i',{style:`transform:scaleX(${c.done?1:fr})`})),h('b',null,c.done?'Done!':c.kind==='top'?'':LU.fmt(Math.min(c.have,c.goal))+' / '+LU.fmt(c.goal))),rewards(c.reward||{})),
       h('div.buy',null,c.done?btn('Claim',{cls:'white pulse',k:'cl'+c.id,fn:()=>{ if(act(ask(E.claim,c.id),'coin')){ learn('claim'); draw(); } }}):btn('Swap',{cls:'small white',k:'sw'+c.id,icon:ic('again',18),aria:'Swap this challenge for another',fn:()=>{ if(act(ask(E.swapChallenge,c.id),'whoosh')) draw(); }}))); }),
-      h('p.note',null,'Finish one, claim the prize, get a new one.')]); }
+      h('p.note',null,'Finish one, grab the prize, and a new one appears. Dot has a drawer full of them.')]); }
 const openChallenges = () => U.openGoals('chal');
 // The store has five shelves. Styles sells new genres and topics; which ones is dealt at the start of each game.
 let shelf = 'play';
@@ -4206,7 +4261,7 @@ function openStore(at){ let fresh = ''; if(typeof at==='string') shelf = at; lea
       h('div.buy',null,btn('',{cls:'green',k:'b'+x.id,aria:(x.level?'Upgrade ':'Buy ')+x.name+', '+LU.fmt(x.cost)+' coins',icon:[h('span',null,x.level?'Upgrade':'Buy'),money('coin',x.cost)],why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.buy,x.id),isStyle(x)?'challenge':'buy')){ if(isStyle(x)) U.toast(x.kind==='genre'?'Your band can play '+x.name+' now!':'You can write about '+x.name.toLowerCase()+' now!','good'); fresh = x.id; shopAt = 0; draw(); fresh = ''; } }}),!x.ok&&!isStyle(x)&&h('small.why',null,x.why)));
     b.classList.add('split'); const here = l.filter(x=>shelfOf(x)===shelf), box = h('div.scroll',{'data-scroll':'shelf'+shelf});
     b.append(h('div.tabs.shelves',{role:'group','aria-label':'Shelves'},SHELVES.map(([k,name,i])=>h('button',{class:shelf===k?'on':'','data-k':'sh'+k,'aria-pressed':shelf===k?'true':'false',onclick:()=>{ shelf = k; draw(); }},item(i,30),h('span',null,name)))),purse(),box);
-    if(shelf==='styles'){ const u = E.state.unlocked, part = (kind,name,n,note) => { const s = here.filter(x=>x.kind===kind); return [h('h3',null,name,h('small.have',null,n+' of '+(n+s.length))),s.length?[h('p.note.left',null,note),h('div.wares',null,s.map(card))]:h('p.note.left',null,'You have them all. Start a new band any time for a different mix.')]; };
+    if(shelf==='styles'){ const u = E.state.unlocked, part = (kind,name,n,note) => { const s = here.filter(x=>x.kind===kind); return [h('h3',null,name,h('small.have',null,n+' of '+(n+s.length))),s.length?[h('p.note.left',null,note),h('div.wares',null,s.map(card))]:h('p.note.left',null,'You have them all. Even polka. Start a new band any time for a different mix.')]; };
       put(box,[part('genre','Genres',u.genres.length,'Each genre you buy makes the next one cost more.'),part('theme','Topics',u.themes.length,'Same with topics. The quote is the kind of song you could write.')]); }
     else put(box,[h('div.wares',null,here.map(card))]); } }); }
 let chartTab = 'chart';
@@ -4216,15 +4271,15 @@ function openCharts(tab){ if(typeof tab==='string') chartTab = tab; openPanel({i
     const box = h('div.scroll',{'data-scroll':'charts'+chartTab}); b.append(box);
     if(chartTab==='chart') (s.charts||[]).slice(0,1).forEach(c=>put(box,[h('h3',null,cityName(c.city)||ci.name),h('div.list',null,c.entries.map((e,i)=>h('div.lrow',{class:e.mine?'mine':''},h('span.num',null,String(i+1)),h('span.lt',null,h('b',null,e.title),h('small',null,e.label&&U.labelDot(e.label),e.band+(e.label?', '+LU.story.label(e.label).name:''))),h('em',null,LU.fmt(e.score))))),h('p.note',null,'Reach number 1 to open the next city.')]));
     if(chartTab==='labels') U.labelRows(box);
-    if(chartTab==='songs'){ const l = (s.catalog||[]).slice().sort((a,c)=>c.time-a.time); if(!l.length) box.append(empty('No songs yet. Your releases show up here.')); else box.append(h('div.list',null,l.map(e=>{ const roy = (s.royalties||[]).find(r=>r.title===e.title&&r.left>0); return h('div.lrow',null,h('span.num',{class:e.rank===1?'gold':''},e.rank?String(e.rank):'-'),h('span.lt',null,h('b',null,e.title),h('small',null,genre(e.genre).name+' + '+theme(e.theme).name+', '+(cityName(e.city)||''))),h('span.earn',null,money('coin',e.earned||0),roy&&h('small',null,'Still earning'))); }))); }
+    if(chartTab==='songs'){ const l = (s.catalog||[]).slice().sort((a,c)=>c.time-a.time); if(!l.length) box.append(empty('No songs yet. The shelf is dusted and ready.')); else box.append(h('div.list',null,l.map(e=>{ const roy = (s.royalties||[]).find(r=>r.title===e.title&&r.left>0); return h('div.lrow',null,h('span.num',{class:e.rank===1?'gold':''},e.rank?String(e.rank):'-'),h('span.lt',null,h('b',null,e.title),h('small',null,genre(e.genre).name+' + '+theme(e.theme).name+', '+(cityName(e.city)||''))),h('span.earn',null,money('coin',e.earned||0),roy&&h('small',null,'Still earning'))); }))); }
     if(chartTab==='fame'){ const box2 = (v,l) => h('div.fact',null,h('b',null,v),h('small',null,l)), st = s.stats||{}; put(box,[h('div.sum.card',null,item('fan',54),h('p',null,h('b',null,'Level '+(lp.level||s.level)+': '+(lp.title||'')),h('small',null,LU.fmt(s.fans)+' fans. '+LU.fmt(Math.max(0,(lp.next||0)-(lp.cur||0)))+' more for the next level.'))),h('div.facts',null,box2(LU.fmt(s.number1s||0),'Number 1 hits'),box2(LU.fmt(s.best||0),'Best score'),box2(LU.fmt(st.songs||0),'Songs'),box2(LU.fmt(st.solos||0),'Solos'),box2(LU.fmt((s.city&&s.city.index!=null?s.city.index:ci.index||0)+1),'Cities reached'),box2(LU.fmt(ci.pop||0),'People in '+(ci.name||'town')))]); } } }); }
 
 // ---------- menu ----------
-const HOW = [['record','Tap Record. Pick a genre, a topic and a writer.'],['band','Choose who plays what. Match the little stat icons.'],['insp','Tap Solo while recording. Keep the meter green.'],['coin','Songs earn coins and fans. Spend coins in the Store, on gear or on new genres and topics.'],['sofa','Tired players score less. Drag them onto the sofa, or tap them for a drink.'],['drums','Drag someone onto an instrument to jam. That earns inspiration for solos.'],['train','Train players between songs to raise their stats.'],['fan','Get to number 1 to reach the next city. The other labels get stronger as time goes on.'],['band','Everybody has a limit for each stat. New people from auditions can go further.'],['challenge','Goals shows the story and what to do next. Escape opens the menu.']];
-function openHow(from){ openPanel({id:'how',section:'menu',title:'How to play',icon:dot(46),back:from===false?null:openMenu,render(b){ put(b,[h('div.how',null,HOW.map(([i,t])=>h('div',null,item(i,44),h('p',null,t)))),h('div.mrow',null,btn('What people are good at',{cls:'green',fn:()=>U.openLesson(1,true)}),btn('Show me a first song',{cls:'white',fn:()=>{ E.state.seenTips.lesson = 'on'; for(const k of ['watch','solo','after']) delete E.state.seenTips[k]; closePanel(true); U.toast('Dot will help you with the next song you start.','good'); }})),(D().tips||[]).length&&h('div.strip',null,dot(46),h('p',null,LU.pick(D().tips)))]); } }); }
+const HOW = [['record','Tap Record. Pick a genre, a topic and somebody with a pencil.'],['band','Choose who plays what. The little icons show which skills matter.'],['insp','Tap Solo while recording. Keep the meter green and pull a face.'],['coin','Songs earn coins and fans. Coins go to the Store. Fans go to the bus stop and talk about you.'],['sofa','Tired players score less. Drag them onto the sofa, or tap them and hand over a drink.'],['drums','Drag someone onto an instrument to noodle about. That earns inspiration for solos.'],['train','Train people between songs. The early courses take no time at all.'],['fan','Get to number 1 to reach the next city. The other labels get stronger as time goes on.'],['band','Everybody has a limit for each skill. New people from auditions can go further, and they know it.'],['challenge','Goals shows the story and what to do next. Escape opens the menu.']];
+function openHow(from){ openPanel({id:'how',section:'menu',title:'How to play',icon:dot(46),back:from===false?null:openMenu,render(b){ put(b,[h('div.how',null,HOW.map(([i,t])=>h('div',null,item(i,44),h('p',null,t)))),h('div.mrow',null,btn('What people are good at',{cls:'green',fn:()=>U.openLesson(1,true)}),btn('Show me every button',{cls:'white',fn:()=>{ closePanel(true); U.tour(); }}),btn('Show me a first song',{cls:'white',fn:()=>{ E.state.seenTips.lesson = 'on'; for(const k of ['watch','solo','after']) delete E.state.seenTips[k]; closePanel(true); U.toast('Dot will help you with the next song you start.','good'); }})),(D().tips||[]).length&&h('div.strip',null,dot(46),h('p',null,LU.pick(D().tips)))]); } }); }
 const pack = () => { const s = E.serialize(), j = typeof s==='string'?s:JSON.stringify(s), b = new TextEncoder().encode(j); let o = ''; for(let i=0;i<b.length;i+=8192) o += String.fromCharCode(...b.subarray(i,i+8192)); return btoa(o); };
 const unpack = c => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s+/g,'')),x=>x.charCodeAt(0))));
-function loadCode(code){ let o; try{ o = unpack(code); if(!o||!Array.isArray(o.musicians)||!o.musicians.length) throw 0; }catch(e){ sfx('error'); U.toast('That code does not look right. Copy all of it and try again.','bad'); return; }
+function loadCode(code){ let o; try{ o = unpack(code); if(!o||!Array.isArray(o.musicians)||!o.musicians.length) throw 0; }catch(e){ sfx('error'); U.toast('That code does not look right. Copy all of it, even the ugly bits, and try again.','bad'); return; }
   const go = () => { let r; const was = E.state?pack():null; if(live) save(); try{ r = E.load(o); }catch(e){ r = {ok:false}; } if(r&&r.ok===false){ if(was) E.load(unpack(was)); sfx('error'); return U.toast(r.why||'That code could not be loaded.','bad'); } LU.saves.start(); begin(); U.toast('Welcome back, '+E.state.band+'!','good'); };
   if(LU.saves.full()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } go(); }
 function begin(){ if(panel) closePanel(true); $('title').hidden = true; wipe($('title')); live = false; earned = {}; titleDraft = ''; pops = []; hideGuide(); tipWait = performance.now()+500; pending = false; moved = true; onNew(); }
@@ -4233,8 +4288,8 @@ let save = () => false; U.onSave = fn => { save = fn; };
 function openMenu(){ openPanel({id:'menu',section:'menu',title:'Menu',icon:item('settings',44),cls:'wide menu',render(b){ const s = E.state.settings = E.state.settings||{music:.6,sfx:.8}, vol = (k,l) => h('label.vol',null,h('span',null,l),h('input',{type:'range',min:'0',max:'100',value:String(Math.round((s[k]??.7)*100)),'data-k':k,oninput:e=>{ E.state.settings[k] = e.target.value/100; try{ A().setVolumes({music:E.state.settings.music,sfx:E.state.settings.sfx}); }catch(x){} },onchange:()=>sfx('tap')}));
   const out = h('textarea.field',{rows:'2',readonly:true,hidden:true,'aria-label':'Your save code'}), [t,load] = codeBox();
   put(b,[h('div.mrow',null,btn('Back to the band',{cls:'green',fn:()=>closePanel()}),btn('Save and load',{cls:'pink',icon:item('record',28),fn:()=>U.openSaves()}),btn('How to play',{cls:'white',icon:dot(30),fn:openHow}),btn('Report a bug',{cls:'white',fn:()=>U.openBug()})),
-    h('div.card',null,vol('music','Music'),vol('sfx','Sounds')),
-    h('div.card',null,h('b',null,'Save code'),h('p',null,'The game saves by itself on this device. Use a code to move a band to another one.'),h('div.mrow',null,btn('Copy my code',{cls:'green',fn:async()=>{ out.value = pack(); out.hidden = false; out.focus(); out.select(); let ok = false; try{ await navigator.clipboard.writeText(out.value); ok = true; }catch(e){ try{ ok = document.execCommand('copy'); }catch(x){} } U.toast(ok?'Copied! Keep it somewhere safe.':'Select the code and copy it.',ok?'good':''); }})),out,t,h('div.mrow',null,load)),
+    h('div.card',null,vol('music','Music'),vol('sfx','Sounds'),h('div.mrow',null,h('span.radio',null,item('decks',34),h('span',null,h('small',null,'On the radio'),h('b',null,U.stationName()))),btn('Change station',{cls:'white',fn:()=>U.openRadio()}))),
+    h('div.card',null,h('b',null,'Save code'),h('p',null,'The game saves by itself on this device. Use a code to move a band to another one.'),h('div.mrow',null,btn('Copy my code',{cls:'green',fn:async()=>{ out.value = pack(); out.hidden = false; out.focus(); out.select(); let ok = false; try{ await navigator.clipboard.writeText(out.value); ok = true; }catch(e){ try{ ok = document.execCommand('copy'); }catch(x){} } U.toast(ok?'Copied! Keep it somewhere safe. Not in a sock.':'Select the code and copy it.',ok?'good':''); }})),out,t,h('div.mrow',null,load)),
     h('div.card',null,h('b',null,'New band'),h('p',null,'New people, new genres, new topics and a new tour. '+E.state.band+' stays in your saved bands.'),h('div.mrow',null,btn('Start a new band',{cls:'red',why:LU.saves.full()?`There is room for ${LU.saves.max} bands. Delete one in Save and load first.`:'',fn:()=>{ save(); closePanel(true); U.showTitle(E.starterPool()); }}))),
     h('p.note',null,'Loud Upstairs, test build '+LU.config.build+'. '+(LU.audio._credit?LU.audio._credit():''))]); } }); }
 
@@ -4243,7 +4298,7 @@ const LINE = (() => { const sock = (x,c) => `<path d="M${x} 20v34q0 6-7 9l-13 6q
   return `<svg viewBox="0 0 900 130" preserveAspectRatio="xMidYMin slice" stroke="#2a1433" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 8Q450 34 910 8" fill="none"/>${sock(74,'#ffc928')}${sock(120,'#ffc928')}${tee(190,'#ff4f8b','<path d="M206 62l-8 14h9l-4 12" fill="none" stroke="#fff"/>')}<path d="M300 22h70l6 70h-26l-14-40-14 40h-26z" fill="#36b6ff"/>${sock(436,'#35d07f')}${tee(596,'#c04ff0','<circle cx="610" cy="70" r="12" fill="#ffc928"/>')}${sock(484,'#ff5340')}${sock(530,'#fff')}${tee(740,'#35d07f','<path d="M744 66h22M744 78h22" stroke="#2a1433"/>')}${sock(860,'#ffc928')}</svg>`; })();
 U.onNewGame = fn => { onNew = fn; };
 // Shows what this game dealt out.
-function dealt(){ const u = E.state.unlocked, row = (name,l) => h('div.unl',null,h('small',null,name),l); dialog({section:'band',cls:'party deal',title:'This time around',text:'Every new band starts with a different mix. More styles are waiting in the Store.',top:h('span.dotbig',null,dot(84)),
+function dealt(){ const u = E.state.unlocked, row = (name,l) => h('div.unl',null,h('small',null,name),l); dialog({section:'band',cls:'party deal',title:'This time around',text:'Every band is dealt a different hand. The rest is waiting in the Store.',top:h('span.dotbig',null,dot(84)),
   kids:[row('Genres you can play',u.genres.map(g=>h('span.tag',{style:`--c:${family(genre(g).family).color}`,class:'gen'},genre(g).name))),row('Topics you can write about',u.themes.map(t=>h('span.tag',null,theme(t).name)))],buttons:[{label:'Let\'s play!',cls:'big red',cancel:true}]}); }
 U.showTitle = pool => { const box = wipe($('title')); box.hidden = false; if(panel) closePanel(true); show($('hud'),false); show($('bottom'),false); const old = live; live = false; pool = pool||E.starterPool();
   const logo = small => h('h1.logo',{class:small?'small':'','aria-label':'Loud Upstairs'},h('span',null,'Loud'),h('span',null,'Upstairs'));
@@ -4251,15 +4306,17 @@ U.showTitle = pool => { const box = wipe($('title')); box.hidden = false; if(pan
   const one = () => { const crewW = innerHeight<640?96:innerWidth<700?Math.min(150,innerWidth/3):innerHeight<780?140:170; put(wipe(box),[h('div.wall'),h('div.line',{html:LINE,'aria-hidden':'true'}),h('div.cover',null,logo(),h('p.tagline',null,'Your band. One room. Very patient neighbours.'),h('div.crew',{'aria-hidden':'true'},pool.slice(0,innerWidth<700?4:5).map((m,i)=>full(m,crewW,crewW*1.27,['cheer','idle','solo','idle','cheer'][i]))),
       h('div.covbtn',null,btn('Start a band',{cls:'big red pulse',fn:two}),h('div.mrow',null,old&&btn('Back to '+E.state.band,{cls:'white',fn:leave}),LU.saves.list.length>0&&btn('Saved bands',{cls:'white',fn:()=>U.openSaves('title')}),btn('I have a save code',{cls:'white',fn:()=>{ openPanel({id:'code',section:'menu',title:'Load a band',render(b,f){ const [t,l] = codeBox(); b.append(t); f.append(l); }}); }}))))]); };
   let name = D().bandName(LU.rng(Math.random()*4294967296)), withStory = true; const picked = [];
+  let rolls = 0; const secret = {13:'Thirteen Black Cats',69:'Extremely Nice',420:'The Snack Emergency'}, jokes = {13:'Thirteen clicks. How unlucky.',69:'Nice.',420:'That was 420 clicks. Drink some water.'};
+  const roll = inp => { rolls++; if(secret[rolls]){ name = secret[rolls]; inp.value = name; sfx('gold'); U.toast(jokes[rolls],'good'); return true; } return false; };
   const two = () => { const mx = topStat(pool), count = h('b'), inp = h('input.field',{type:'text',maxlength:'24','aria-label':'Band name',autocomplete:'off',spellcheck:'false',enterkeyhint:'done',oninput:()=>name = inp.value}); inp.value = name;
-    const cards = pool.map((m,i)=>{ const top = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2), c = h('button.starter',{'aria-pressed':'false',style:`--fam:${family(m.family).color}`,onclick:()=>{ const at = picked.indexOf(m); if(at>=0) picked.splice(at,1); else if(picked.length<4) picked.push(m); else { sfx('error'); return U.toast('Four is the limit for now. Tap one to swap them out.','bad'); } mark(); }},h('span.sp',null,full(m,86,108,'idle')),h('b',null,m.name),h('span.minis',null,LU.STATS.map(s=>h('i',{title:s.name,class:top.includes(s)?'top':'',style:`--c:${s.color};--w:${LU.clamp(m.stats[s.id]/mx,.08,1)}`}))),h('span.pst',null,top.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),h('i.tick',null,ic('check',20))); return c; });
+    const cards = pool.map((m,i)=>{ const top = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2), c = h('button.starter',{'aria-pressed':'false',style:`--fam:${family(m.family).color}`,onclick:()=>{ const at = picked.indexOf(m); if(at>=0) picked.splice(at,1); else if(picked.length<4) picked.push(m); else { sfx('error'); return U.toast('Four is all the van holds. Tap one to swap them out.','bad'); } mark(); }},h('span.sp',null,full(m,86,108,'idle')),h('b',null,m.name),h('span.minis',null,LU.STATS.map(s=>h('i',{title:s.name,class:top.includes(s)?'top':'',style:`--c:${s.color};--w:${LU.clamp(m.stats[s.id]/mx,.08,1)}`}))),h('span.pst',null,top.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),h('i.tick',null,ic('check',20))); return c; });
     const mode = h('div.mode',{role:'group','aria-label':'How to play'}), modes = [[true,'Story','About 6 hours'],[false,'Just play','No story, no end']].map(([v,l,t])=>{ const e = h('button',{'aria-pressed':'false',onclick:()=>{ withStory = v; modes.forEach(m=>{ cls(m.e,'on',m.v===withStory); m.e.setAttribute('aria-pressed',m.v===withStory?'true':'false'); }); }},h('b',null,l),h('small',null,t)); return {v,e}; }); put(mode,modes.map(m=>m.e)); modes[0].e.classList.add('on'); modes[0].e.setAttribute('aria-pressed','true');
     const go = btn('Move in',{cls:'big red',fn:()=>{}}); const mark = () => { cards.forEach((c,i)=>{ const on = picked.includes(pool[i]); cls(c,'on',on); c.setAttribute('aria-pressed',on?'true':'false'); }); text(count,picked.length+' of 4'); const n = picked.length===4; cls(go,'pulse',n); go.setAttribute('aria-disabled',n?'false':'true'); };
-    go.onclick = e => { const nm = name.trim().replace(/\s+/g,' '); if(!nm){ sfx('error'); U.toast('Your band needs a name.','bad'); inp.focus(); return; } if(picked.length<4){ sfx('error'); U.toast(`Pick ${4-picked.length} more.`,'bad'); return; } if(!LU.saves.start()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } const r = ask(E.newGame,{band:nm,members:picked.slice(),story:withStory}); if(r&&r.ok===false) return act(r); begin(); pops.push(dealt,()=>U.openLesson(0)); };
-    const auto = () => { picked.length = 0; for(const s of ['cre','rhy','mel','lyr','pol']) if(picked.length<4){ const m = pool.filter(x=>!picked.includes(x)).sort((a,b)=>b.stats[s]-a.stats[s])[0]; if(m) picked.push(m); } mark(); };
+    go.onclick = e => { const nm = name.trim().replace(/\s+/g,' '); if(!nm){ sfx('error'); U.toast('Your band needs a name. It is most of the job.','bad'); inp.focus(); return; } if(picked.length<4){ sfx('error'); U.toast(`Pick ${4-picked.length} more.`,'bad'); return; } if(!LU.saves.start()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } const r = ask(E.newGame,{band:nm,members:picked.slice(),story:withStory}); if(r&&r.ok===false) return act(r); begin(); pops.push(dealt,()=>U.openLesson(0)); };
+    const auto = () => { const was = picked.map(m=>pool.indexOf(m)).sort().join(); for(let k=0;k<20;k++){ const l = pool.slice(); picked.length = 0; while(picked.length<4&&l.length) picked.push(l.splice(Math.floor(Math.random()*l.length),1)[0]); if(picked.map(m=>pool.indexOf(m)).sort().join()!==was) break; } mark(); };   // a different four every time
     put(wipe(box),[h('div.wall'),h('div.pickers',null,h('div.phead',null,h('button.round.back',{'aria-label':'Back',onclick:one},ic('back',24)),h('h2',null,'Your band')),
-      h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random band name',onclick:()=>{ name = D().bandName(LU.rng(Math.random()*4294967296)); inp.value = name; }},ic('dice',30))),
-      h('div.pline',null,h('h3',null,'Pick four players '),count,btn('Pick for me',{cls:'small white',fn:auto})),h('div.starters',null,cards),h('div.pfoot',null,mode,go))]); mark(); };
+      h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random band name',onclick:()=>{ if(!roll(inp)){ name = D().bandName(LU.rng(Math.random()*4294967296)); inp.value = name; } }},ic('dice',30))),
+      h('div.pline',null,h('h3',null,'Pick four players '),count,btn('Pick for me',{cls:'small white',fn:()=>{ auto(); roll(inp); }})),h('div.starters',null,cards),h('div.pfoot',null,mode,go))]); mark(); };
   one(); };
 
 // ---------- start ----------
@@ -4269,14 +4326,14 @@ U.init = engine => { E = engine; buildHud(); const game = $('game');
   addEventListener('keydown',e=>{ if(solo||U.sceneOn()) return; const box = dlg?$('dialog'):panel?$('modal'):null; if(!box){ if(e.key==='Escape'&&live&&$('title').hidden&&!e.repeat){ e.preventDefault(); openMenu(); } return; } if(e.key==='Escape'){ e.preventDefault(); sfx('close'); if(dlg) dlg.cancel(); else if(panel.def.closable!==false) closePanel(true); return; }
     if(e.key==='Tab'){ const l = [...box.querySelectorAll('button,input,textarea')].filter(x=>x.offsetParent&&!x.disabled); if(!l.length) return; const a = document.activeElement, i = l.indexOf(a); if(e.shiftKey&&i<=0){ e.preventDefault(); l[l.length-1].focus(); } else if(!e.shiftKey&&(i===l.length-1||i<0)){ e.preventDefault(); l[0].focus(); } } });
   E.on('point',e=>{ const m = id(e.mus); earned[m] = (earned[m]||0)+(e.n||0); });
-  E.on('phase',e=>{ const p = e&&e.phase; if(p==='write'){ earned = {}; titleDraft = ''; } if(p==='pickBand'&&E.state.song){ const t = E.state.song.tier; if(t>=2) U.toast(FACES[t]+'!','good'); else if(t===0) U.toast('Hmm, that pair is a bad fit.','bad'); }
+  E.on('phase',e=>{ const p = e&&e.phase; if(p==='write'){ earned = {}; titleDraft = ''; } if(p==='pickBand'&&E.state.song){ const t = E.state.song.tier; if(t>=2) U.toast(FACES[t]+'!','good'); else if(t===0) U.toast('That pair goes together like soup and a bicycle.','bad'); }
     if(['pickBand','pickMixer','name'].includes(p)){ if(panel||solo||dlg) pending = !!panel||pending; else setTimeout(()=>{ const w = waiting(); if(w&&!panel&&!solo&&!dlg&&$('title').hidden) w.open(); },450); } if(live) slow(); });
   let ups = null;   // several levels at once share one box
   E.on('levelup',ev=>{ if(ups&&pops.includes(ups.fn)){ ups.e.level = ev.level; ups.e.unlocks.push(...ev.unlocks||[]); for(const k of ['coins','insp','drinks']) ups.e[k] += ev[k]||0; return; } const e = {level:ev.level,unlocks:[...ev.unlocks||[]],coins:ev.coins||0,insp:ev.insp||0,drinks:ev.drinks||0}; ups = {e}; pops.push(ups.fn = ()=>{ const un = e.unlocks; dialog({section:'store',cls:'party',title:'Level '+e.level+'!',text:(ask(E.levelProgress)||{}).title,top:h('div.bigstar',null,item('fan',120)),kids:[h('div.loot',null,[['coin',e.coins,'coins'],['insp',e.insp,'inspiration'],['drink',e.drinks,e.drinks===1?'drink':'drinks']].filter(x=>x[1]).map(x=>h('span',null,item(x[0],34),h('b',null,'+'+LU.fmt(x[1])),h('small',null,x[2])))),un.length?h('div.unl',null,h('small',null,'New stuff unlocked'),un.map(u=>h('span.tag',null,u.type==='course'?item('train',24):u.type==='genre'?item('record',24):u.type==='theme'?item('desk',24):item(u.id,24),u.type==='course'?u.name:u.type==='genre'?genre(u.id).name:u.type==='theme'?theme(u.id).name:(inst(u.id).name||u.id)))):null],buttons:[{label:'Nice!',cls:'big red',cancel:true}]}); confetti($('dialog')); }); });
-  E.on('challenge',e=>{ const c = e.ch||e; const say = () => U.toast('Challenge done: '+D().challengeText(c),'good'); panel&&['name','release'].includes(panel.def.id)?pops.push(say):say(); });
-  E.on('audition',()=>{ if(E.state.audition&&E.state.audition.people&&!(panel&&panel.def.id==='aud')) U.toast('Three people came to audition. Look in Band.','good'); });
+  E.on('challenge',e=>{ const c = e.ch||e; const say = () => sfx('challenge'); say(); U.goalDone(D().challengeText(c),'chal'); });
+  E.on('audition',()=>{ if(E.state.audition&&E.state.audition.people&&!(panel&&panel.def.id==='aud')) U.toast('Three people are on the stairs with guitars. Look in Band.','good'); });
   E.on('trained',e=>{ const m = mus(e.mus), g = e.gain||{}; if(m) U.toast(m.name.split(' ')[0]+' learned '+Object.entries(g).map(([s,n])=>'+'+LU.fmt(n)+' '+LU.stat(s).name).join(', '),'good'); });
-  E.on('mission',e=>{ const say = () => { sfx('challenge'); U.toast('Goal reached: '+e.text,'good'); }; if(E.state) (U._doneText = U._doneText||{})[e.id] = e.text; panel&&['name','release'].includes(panel.def.id)?0:say(); });
+  E.on('mission',e=>{ const say = () => sfx('challenge'); if(E.state) (U._doneText = U._doneText||{})[e.id] = e.text; say(); U.goalDone(e.text,'story'); });
   E.on('label',e=>{ if(live&&e.lead&&!panel&&!dlg&&!solo&&!U.sceneOn()) U.toast(e.name+' '+e.what+'. Their new songs are stronger now.'); });
   E.on('trend',()=>{ newsSig = ''; const t = E.state.trend; if(live&&t&&t.hot&&t.hot[0]) U.toast(genre(t.hot[0]).name+' is hot right now!'); });
   E.on('royalty',e=>{ const n = performance.now(); if(!live||n-lastRoyal<2500||!(e.coins>=1)||calm()) return; lastRoyal = n; const f = h('i.plus',null,'+'+LU.fmt(e.coins)); hud.coins.parentNode.append(f); setTimeout(()=>f.remove(),1000); });
@@ -4284,7 +4341,7 @@ U.init = engine => { E = engine; buildHud(); const game = $('game');
 // Building blocks for ui2.js
 U._kit = {h,put,wipe,text,show,cls,btn,item,dot,ic,money,rewards,openPanel,closePanel,dialog,sure,confetti,act,ask,sfx,face,purse,empty,calm,dpr,pic,full,bust,stat,statRows,topStat,pips,goodAt,genre,challenges,challengeSig,openMenu,draw:()=>draw(),begin,engine:()=>E,live:()=>live,save:()=>save(),data:()=>{ const s = E.serialize(); return typeof s==='string'?JSON.parse(s):s; },code:()=>pack()};
 // Handy for tests.
-U.coach = () => null; U.lesson = () => false; U.sceneOn = () => false; U.tracker = () => null; U.storyStep = () => false;   // ui2.js fills these in
+U.tour = () => false; U.coach = () => null; U.lesson = () => false; U.sceneOn = () => false; U.tracker = () => null; U.storyStep = () => false;   // ui2.js fills these in
 U._open = {writer:openWriter,lineup:openLineup,mixer:openMixer,results:openResults,release:openRelease,band:openBand,train:openTrain,audition:openAudition,challenges:openChallenges,store:openStore,charts:openCharts,menu:openMenu,how:openHow,song:openSong,solo:startSolo,close:closePanel};
 })();
 
@@ -4331,7 +4388,7 @@ function theEnd(){ const s = E().state, best = s.catalog.slice().sort((a,b)=>b.s
 
 // ---------- first time ----------
 // Dot explains the skills, then talks the player through one song. She never says who to pick.
-const SKILL = {lyr:'The words. What the song says.',cre:'Fresh ideas. What makes it surprising.',mel:'The tune you can\'t stop humming.',rhy:'The beat. What makes people move.',pol:'How clean and finished it sounds.'};
+const SKILL = {lyr:'The words people shout back at you, even the wrong ones.',cre:'The strange idea nobody else would have dared to try.',mel:'The bit you are still humming in the shower on Thursday.',rhy:'The reason a whole room taps the same foot.',pol:'The difference between a song and a noise in a stairwell.'};
 const sk = s => h('span.sk',null,K.stat(s,22),LU.stat(s).name);
 U.lesson = () => E()&&E().state&&(E().state.seenTips||{}).lesson==='on';
 let look = 0;
@@ -4354,6 +4411,42 @@ const COACH = {
   5:()=>['Mixing is the last job. It only adds ',sk('pol'),', so that is the number to look at. Anyone with energy left can do it.'],
   6:()=>['The bars show what your song is made of. A short bar is something to try differently next time: another player, or another instrument. Now give it a name!']};
 U.coach = n => U.lesson() ? h('div.coach',null,dot(62),h('div',null,h('small',null,'Step '+n+' of 6'),h('p',null,COACH[n]()))) : null;
+
+// ---------- a tour of every button ----------
+const STOPS = [
+  ['#hud .fans','Your fans','They start out as neighbours who complain. Win enough of them and your level goes up, and with it your prizes.'],
+  ['#hud .news .tag','Where you are','This is the city you play in. Reach number 1 here and the next one opens. Tap it to see the chart.'],
+  ['#hud .trend','What people want','Hot genres win more fans, cold ones fewer. It changes all the time, like the weather, only with more trumpets.'],
+  ['#hud .quest','Your next goal','The next thing to do, always. Tap it for the whole list and the story so far.'],
+  ['#hud .chip.coins','Coins','Songs earn them. Everything else eats them.'],
+  ['#hud .chip.insp','Inspiration','A solo costs 30. Drag somebody onto an instrument and let them noodle to get more.'],
+  ['#hud .chip.drinks','Drinks','One drink wakes one person up completely. Don\'t ask what is in it.'],
+  ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration, and the floor gives them nothing at all.'],
+  ['#nav .record','Record','The big red one. Every song starts here.'],
+  ['#nav .train','Train','Lessons for the band. They cost coins and a bit of energy, and some of them involve llamas.'],
+  ['#nav .band','Band','See how everybody is doing, choose who is in the room, and hold auditions.'],
+  ['#nav .chal','Goals','The story, plus three small challenges with prizes. An arrow shows up here when you have finished one.'],
+  ['#nav .store','Store','Instruments, gear, sofas, new genres and new topics. This is where the coins go.'],
+  ['#hud .menu','Menu','Saves, the radio, how loud I am allowed to be, and a place to complain when something breaks. Escape opens it too.']];
+U.tour = () => { if(on||!K.live()) return false; const s = E().state, box = $('scene'); s.seenTips.tour = 'done'; const stops = STOPS.filter(x=>x[0]==='room'||(document.querySelector(x[0])||{}).offsetParent); let i = -1;
+  const ring = h('div.ring',{'aria-hidden':'true'}), head = h('b'), p = h('p',{'aria-live':'polite'}), n = h('small'), go = h('button.btn.big.green',{'data-quiet':'1',onclick:()=>next()},h('span',null,'Next')), card = h('div.tourcard',null,LU.ui._kit.dot(76),h('div',null,n,head,p),h('div.tbtn',null,h('button.btn.white',{'data-quiet':'1',onclick:()=>{ sfx('tap'); end(); }},h('span',null,'Skip')),go));
+  wipe(box); put(box,[ring,card]); box.classList.add('tour'); box.hidden = false; on = {next,skip:end}; const lay = () => { if(i>=0&&i<stops.length) place(); }; addEventListener('resize',lay);
+  function place(){ const g = $('game').getBoundingClientRect(), sel = stops[i][0]; let r; if(sel==='room'){ const w = Math.min(g.width*.7,760), H = g.height*.36; r = {left:g.left+(g.width-w)/2,top:g.top+g.height*.3,width:w,height:H}; } else r = document.querySelector(sel).getBoundingClientRect();
+    const m = sel==='room'?0:8, top = r.top-g.top-m, hh = r.height+2*m; Object.assign(ring.style,{left:r.left-g.left-m+'px',top:top+'px',width:r.width+2*m+'px',height:hh+'px'}); const low = top+hh/2>g.height*.55; card.style.top = card.style.bottom = ''; if(low) card.style.bottom = Math.max(12,g.height-top+18)+'px'; else card.style.top = Math.min(top+hh+18,g.height-card.offsetHeight-12)+'px'; }
+  function next(){ i++; if(i>=stops.length) return end(); sfx('tap'); text(n,(i+1)+' of '+stops.length); text(head,stops[i][1]); text(p,stops[i][2]); text(go.firstChild,i===stops.length-1?'Got it':'Next'); place(); go.focus({preventScroll:true}); }
+  function end(){ if(!on) return; on = null; removeEventListener('resize',lay); box.classList.remove('tour'); box.hidden = true; wipe(box); }
+  next(); return true; };
+
+// ---------- the radio ----------
+const STATIONS = {rock:'Gravel FM',pop:'Radio Sparkle',punk:'Three Chord Radio',metal:'The Anvil 66.6',doom:'Slow Radio',country:'Hay Bale Hits',blues:'Woke Up This Morning FM',reggae:'Sunday Breeze',house:'Four on the Floor FM',techno:'Radio Untz',dnb:'Too Fast FM',bluegrass:'Banjo Emergency',swing:'Swing o\'Clock',salsa:'Hips Radio',soul:'Big Feelings FM',lofi:'Radio Do Your Homework',polka:'Polka Around the Clock',surf:'Wet Sock Radio',prog:'One Song a Day FM',hiphop:'Bus Stop Beats',disco:'Mirrorball 77',synthpop:'Shoulder Pad FM',ska:'Checkered Radio',funk:'Stank Face FM',lounge:'Laundry FM'};
+const place2 = () => { const s = E()&&E().state, v = s&&s.settings&&s.settings.radio; return v==='off'||v==='last'||(v&&s.unlocked.genres.includes(v)) ? v : 'lounge'; };
+let radioOn = () => {}; U.onRadio = fn => { radioOn = fn; };
+// Which genre the room should play between songs: null is the laundry's own station
+U.station = () => { const v = place2(); if(v==='last'){ const c = E().state.catalog; return c.length ? c[c.length-1].genre : null; } return v==='lounge' ? null : v; };
+U.stationName = () => { const v = place2(); return v==='off'?'Nothing. Just the pipes':v==='last'?'Us, On Repeat':STATIONS[v]||'Laundry FM'; };
+U.openRadio = () => openPanel({id:'radio',section:'menu',title:'Radio',icon:item('decks',44),cls:'wide',back:K.openMenu,render(b){ const v = place2(), s = E().state, last = s.catalog[s.catalog.length-1];
+  const row = (id,name,what) => h('button.station',{class:id===v?'on':'','data-k':'r'+id,'aria-pressed':id===v?'true':'false',onclick:()=>{ s.settings.radio = id; radioOn(); K.draw(); }},h('span.dial',{'aria-hidden':'true'},id===v?ic('check',22):''),h('span',null,h('b',null,name),h('small',null,what)));
+  put(b,[h('p.note.left',null,'What the room listens to between songs. Buy a new genre in the Store and its station comes with it.'),h('div.stations',null,row('lounge','Laundry FM','Dot\'s own station. Easy listening, light on the starch.'),row('last','Us, On Repeat',last?'The style of your newest song: '+K.genre(last.genre).name:'The style of your newest song. Make one first.'),s.unlocked.genres.map(g=>row(g,STATIONS[g]||K.genre(g).name+' FM',K.genre(g).name)),row('off','Nothing. Just the pipes','They bang in four four, mostly.'))]); }});
 
 // ---------- goals: story and challenges ----------
 let tab = 'story';
@@ -4423,13 +4516,14 @@ function save(){ if(!started) return false; try{ return V.write(pack()); }catch(
 function fit(){ const r=canvas.parentElement.getBoundingClientRect(); S.resize(r.width,r.height,Math.min(2,devicePixelRatio||1)); }
 function music(){ if(!started) return; const s=E.state, g=s.song;
   if(!g){ const j=s.musicians.filter(m=>m.st.kind==='jam').map(m=>m.st.spot);
+    const st=j.length?null:U.station(); if(st==='off') return A.music({off:true}); if(st) return A.music({genre:st,mode:'record',players:LU.data.genres.find(x=>x.id===st).slots});
     return A.music({genre:null,mode:j.length?'jam':'lounge',players:j}); }
   A.music({genre:g.genre, mode:g.phase==='record'?'record':g.phase==='mix'?'mix':'write', players:Object.keys(g.band||{})}); }
 function begin(){ started=true; E.paused=false; const v=E.state.settings||{}; A.setVolumes({music:v.music??.6,sfx:v.sfx??.8}); music(); save(); }
 
 function boot(data){
   S.init(canvas); fit(); U.init(E); wire();
-  V.read(); U.onSave(save); if(data&&data.slot) V.use(data.slot); const old=(data&&data.save)||(V.current&&V.data(V.current)); let ok=false;
+  V.read(); U.onSave(save); U.onRadio(music); if(data&&data.slot) V.use(data.slot); const old=(data&&data.save)||(V.current&&V.data(V.current)); let ok=false;
   if(old){ try{ const r=E.load(old); ok=!r||r.ok!==false; }catch(e){ console.error(e); } }
   if(ok&&E.state&&E.state.musicians&&E.state.musicians.length) begin(); else U.showTitle(E.starterPool());
   U.onNewGame(()=>begin());

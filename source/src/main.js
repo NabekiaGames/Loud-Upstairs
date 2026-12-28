@@ -8,13 +8,14 @@ function save(){ if(!started) return false; try{ return V.write(pack()); }catch(
 function fit(){ const r=canvas.parentElement.getBoundingClientRect(); S.resize(r.width,r.height,Math.min(2,devicePixelRatio||1)); }
 function music(){ if(!started) return; const s=E.state, g=s.song;
   if(!g){ const j=s.musicians.filter(m=>m.st.kind==='jam').map(m=>m.st.spot);
+    const st=j.length?null:U.station(); if(st==='off') return A.music({off:true}); if(st) return A.music({genre:st,mode:'record',players:LU.data.genres.find(x=>x.id===st).slots});
     return A.music({genre:null,mode:j.length?'jam':'lounge',players:j}); }
   A.music({genre:g.genre, mode:g.phase==='record'?'record':g.phase==='mix'?'mix':'write', players:Object.keys(g.band||{})}); }
 function begin(){ started=true; E.paused=false; const v=E.state.settings||{}; A.setVolumes({music:v.music??.6,sfx:v.sfx??.8}); music(); save(); }
 
 function boot(data){
   S.init(canvas); fit(); U.init(E); wire();
-  V.read(); U.onSave(save); if(data&&data.slot) V.use(data.slot); const old=(data&&data.save)||(V.current&&V.data(V.current)); let ok=false;
+  V.read(); U.onSave(save); U.onRadio(music); if(data&&data.slot) V.use(data.slot); const old=(data&&data.save)||(V.current&&V.data(V.current)); let ok=false;
   if(old){ try{ const r=E.load(old); ok=!r||r.ok!==false; }catch(e){ console.error(e); } }
   if(ok&&E.state&&E.state.musicians&&E.state.musicians.length) begin(); else U.showTitle(E.starterPool());
   U.onNewGame(()=>begin());

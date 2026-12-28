@@ -14,7 +14,7 @@ const src=require('fs').readFileSync(__dirname+'/../../src/data.js','utf8');
 for(const m of src.match(/^  \w+: *'[a-z ]+\|[a-z ]+\|[a-z ]+'/gm)){const w=m.split("'")[1].split(/[ |]/);uniq(w);w.forEach(x=>assert(ids(D.themes).includes(x),x));}
 console.log('perfects per theme',cnt);
 D.instruments.forEach(i=>i.stats.forEach(s=>assert(S.includes(s))));
-D.courses.forEach(c=>{const v=Object.values(c.gain).reduce((a,b)=>a+b);Object.keys(c.gain).forEach(s=>assert(S.includes(s)));assert(v>=1&&v<=1.6001);assert(c.time>=5&&c.time<=10&&c.tier>=1&&c.tier<=5&&c.energy>=1&&c.energy<=2)});
+D.courses.forEach(c=>{const v=Object.values(c.gain).reduce((a,b)=>a+b);Object.keys(c.gain).forEach(s=>assert(S.includes(s)));assert(v>=1&&v<=1.6001);assert(c.time>=0&&c.time<=10&&c.tier>=1&&c.tier<=5&&c.energy>=1&&c.energy<=2)});
 D.quirks.forEach(q=>{if(q.effect.stat)assert(S.includes(q.effect.stat));if(q.effect.family)assert(F.includes(q.effect.family))});
 assert(!/[\u2013\u2014]|\p{Extended_Pictographic}/u.test(src));
 const cn=new Set;for(let i=0;i<6000;i++)cn.add(D.cityName(i));N([...cn],6000);

@@ -21,8 +21,8 @@ const B = {
   start:{genres:5,themes:7}, extra:{genres:10,themes:20},   // what each new game deals out: open at the start, and for sale
   style:{genres:[600,1.85],themes:[200,1.4]},                // first price, and how much dearer each next one gets
   eco:2,                                 // money scale of a save; older saves are converted in load()
-  R0:1450, Rc:6, Rq:2.45,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
-  labK:.062, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
+  soft:[.7,.85], R0:1450, Rc:6, Rq:2.4,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
+  labK:.057, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
   trend:240, swap:45, maxActive:6, maxBand:12
@@ -110,7 +110,7 @@ function blank(){
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
     song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
-    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, labLv:{}, story:newStory(true)};
+    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
 }
 const shuffled = l => { const a = l.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 // Each new game is dealt its own styles: a few open at once, some for sale in the store, the rest sit this game out.
@@ -199,6 +199,7 @@ function load(json){
     for(const k of ['music','sfx']) S.settings[k] = clamp(fin(obj(o.settings)[k]??b.settings[k],b.settings[k]),0,1);
     S.settings = {...obj(o.settings),...S.settings};
     S.charts = arr(o.charts).slice(0,5).map(c=>fixChart(c)).filter(Boolean); if(!S.charts[0]||S.charts[0].city!==cityName(S.city)) S.charts.unshift(newChart());
+    if(!o.soft&&S.city<2) for(const e of S.charts[0].entries) if(!e.mine) e.score = Math.max(1,Math.round(e.score*soft(S.city)*(S.city?1:.85)));   // saves from before the first cities got easier
     const a = o.audition; if(a&&typeof a==='object'&&by('ads',a.ad)){ const ppl = Array.isArray(a.people)?a.people.map(p=>{ const m = fixMus(p); return m&&{...m,active:true,st:{kind:'idle',spot:null,left:0,total:0},price:cap(fin(p.price,100))}; }).filter(Boolean):null;
       S.audition = {ad:a.ad,left:clamp(fin(a.left),0,30),total:clamp(fin(a.total,5),1,30),people:ppl&&ppl.length?ppl:null}; }
     S.challenges = arr(o.challenges).filter(goodCh).slice(0,3).map(c=>({id:str(c.id,'c'+S.chSeq++),kind:c.kind,params:c.params,goal:Math.max(1,cap(c.goal)),have:cap(c.have),reward:{coins:cap(obj(c.reward).coins),insp:cap(obj(c.reward).insp),drinks:cap(obj(c.reward).drinks)},done:!!c.done||fin(c.have)>=c.goal}));
@@ -237,7 +238,7 @@ const serialize = () => JSON.stringify(S);
 // ---------- songs ----------
 function repSum(g,t){ let p = 0; S.recent.forEach((x,i)=>{ if(x.g===g&&x.t===t) p += B.rep[i]||0; }); return p; }
 function startSong(g,t){
-  if(S.song) return no('Finish the song you are making first.');
+  if(S.song) return no('One song at a time. Finish this one first.');
   if(!genre(g)||!S.unlocked.genres.includes(g)) return no('You have not unlocked that genre yet.');
   if(!theme(t)||!S.unlocked.themes.includes(t)) return no('You have not unlocked that topic yet.');
   S.song = {phase:'write',genre:g,theme:t,tier:D().match(g,t),left:B.writeT,total:B.writeT,writer:null,band:{},mixer:null,
@@ -367,14 +368,15 @@ const labels = () => ST().labels, label = id => ST().label(id);
 const leadId = () => { const c = ST().chapters[S.story.ch]; return S.story.fin||!c ? labels()[(S.city+S.tour)%5].id : c.lead; };
 const labelLv = l => 1+Math.floor(S.rt/60/l.every);
 const labelPow = l => Math.pow(1+B.labK*(labelLv(l)-1),B.labP);
-function rivalTop(c,l){ l = l||label(leadId()); return B.R0*Math.pow(1+c/B.Rc,B.Rq)*labelPow(l); }
+const soft = c => B.soft[c]||1;
+function rivalTop(c,l){ l = l||label(leadId()); return soft(c)*B.R0*Math.pow(1+c/B.Rc,B.Rq)*labelPow(l); }
 const reach = l => l.id===leadId() ? 1 : .8+l.power*.2;
 const labelInfo = () => labels().map(l=>{ const own = S.charts[0]?S.charts[0].entries.filter(e=>e.label===l.id):[]; return {...l,level:labelLv(l),lead:l.id===leadId(),next:Math.max(1,Math.ceil((labelLv(l)*l.every*60-S.rt)/60)),songs:own.length,best:own.length?own[0].score:0,up:nice(100*(Math.pow((1+B.labK*labelLv(l))/(1+B.labK*(labelLv(l)-1)),B.labP)-1))}; });
 const ease = () => 1/(1+.022*Math.max(0,S.tries-6)+.06*Math.max(0,S.tries-24));   // rivals tire if you stay in one city for long, so nobody is ever stuck
 function rival(x,l){ const g = LU.pick(D().genres,rnd), t = LU.pick(D().themes,rnd); return {title:D().songTitle(g.id,t.id,rnd),band:l&&rnd()<.6?LU.pick(l.acts,rnd):D().rivalBand(rnd),label:l?l.id:null,score:Math.max(1,Math.round(x)),mine:false}; }
 const otherLabel = () => LU.pick(labels().filter(l=>l.id!==leadId()),rnd);
 function newChart(){ const R = rivalTop(S.city), L = label(leadId()), e = [], at = [2,5,8];   // the leading label has three songs in every new chart
-  for(let i=0;i<10;i++){ const own = at.includes(i); e.push(rival(R*(1-.074*i)*between(.95,1),own?L:otherLabel())); } e.sort((a,b)=>b.score-a.score); return {city:cityName(S.city),entries:e}; }
+  for(let i=0;i<10;i++){ const own = at.includes(i); e.push(rival(R*(1-(S.city?.074:.086)*i)*between(.95,1),own?L:otherLabel())); } e.sort((a,b)=>b.score-a.score); return {city:cityName(S.city),entries:e}; }
 function rivalMove(){
   const c = S.charts[0], R = rivalTop(S.city)*ease(); if(!c) return;
   for(const e of c.entries) e.score = Math.max(1,Math.round(Math.min(e.score*(e.mine?.92:.94),e.mine?BIG:R)));
@@ -519,7 +521,7 @@ const restRate = (m,f) => ((furn(f)||{}).rest||.35)*(1+.15*((S.items[f]||1)-1))*
 function idle(id){ const m = mus(id), w = whyBusy(m); if(w) return no(w); setSt(m); return {ok:true}; }
 function drink(id){
   const m = mus(id); if(!m) return no(whyBusy(m));
-  if(S.drinks<1) return no('No drinks left. Top 10 songs and challenges give you more.');
+  if(S.drinks<1) return no('The fridge is empty. Top 10 songs and challenges fill it up again.');
   if(m.energy>B.bars-.5) return no(`${m.name} is already full of energy.`);
   S.drinks--; m.energy = B.bars; if(m.st.kind==='rest') setSt(m); emit('rested',{mus:id}); return {ok:true};
 }
@@ -535,17 +537,19 @@ function courseInfo(id){
 }
 function train(id,cid){
   const x = courseInfo(id).find(i=>i.course.id===cid), m = mus(id); if(!m) return no(whyBusy(m)); if(!x) return no('That course does not exist.'); if(!x.ok) return no(x.why);
-  S.coins -= x.cost; spend(m,x.course.energy); setSt(m,'train','train',x.course.time); m.st.course = cid; m.st.gain = x.gain; return {ok:true,gain:x.gain};
+  S.coins -= x.cost; spend(m,x.course.energy); if(!(x.course.time>0)){ learned(m,x.gain); return {ok:true,gain:x.gain,now:true}; }   // the early courses are over at once, without leaving the sofa
+  setSt(m,'train','train',x.course.time); m.st.course = cid; m.st.gain = x.gain; return {ok:true,gain:x.gain};
 }
-function endTraining(m){
-  const gain = m.st.gain||{}; setSt(m); for(const s in gain) if(SIDS.includes(s)) m.stats[s] = Math.min(capOf(m,s),cap(m.stats[s]+gain[s]));
+function endTraining(m){ const gain = m.st.gain||{}; setSt(m); learned(m,gain); }
+function learned(m,gain){
+  for(const s in gain) if(SIDS.includes(s)) m.stats[s] = Math.min(capOf(m,s),cap(m.stats[s]+gain[s]));
   m.lvl = lvlOf(m); S.stats.trained++; progress('train',()=>1); quest('train',()=>1); emit('trained',{mus:m.id,gain});
 }
 
 // ---------- the band ----------
 const avgStrength = () => { const a = active(); return a.reduce((x,m)=>x+strength(m),0)/Math.max(1,a.length); };
 const adCost = a => Math.max(1,Math.round(cap(B.price*a.cost*Math.pow(Math.max(1,avgStrength()/[1,1.6,2.8][clamp(a.quality,1,3)-1]),1.5))));
-function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
+function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. The stairs are full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
 function audition(id){ const x = adInfo().find(i=>i.ad.id===id); if(!x) return no('That ad does not exist.'); if(!x.ok) return no(x.why); S.coins -= x.cost; S.audition = {ad:id,left:x.ad.time,total:x.ad.time,people:null}; return {ok:true}; }
 const newLimit = q => B.T0*B.limit.base*Math.pow(1+(S.level-1)/B.limit.lv,B.limit.pow)*B.limit.ad[clamp(q,1,3)-1];   // the better known the band, the better the people who turn up
 function fillAudition(){
@@ -556,21 +560,21 @@ function fillAudition(){
 }
 function hire(i){
   const a = S.audition, p = a&&a.people&&a.people[i]; if(!p) return no('There is nobody to hire.');
-  if(S.musicians.length>=B.maxBand) return no('The band is full. Let someone go first.');
+  if(S.musicians.length>=B.maxBand) return no('The band is full. The stairs are full. Let someone go first.');
   if(S.coins<p.price) return no(`You need ${LU.fmt(p.price-S.coins)} more coins.`);
   S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
 }
-function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on their way.'); S.audition = null; return {ok:true}; }
+function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on the stairs. There are a lot of stairs.'); S.audition = null; return {ok:true}; }
 const inSong = m => S.song && ['write','record','mix'].includes(S.song.phase) && JOBS[m.st.kind];
 function letGo(id){
-  const m = mus(id); if(!m) return no(whyBusy(m)); if(S.musicians.length<=4) return no('Keep at least four people in the band.');
-  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(m.active&&active().length<=1) return no('Someone has to stay in the room.');
+  const m = mus(id); if(!m) return no(whyBusy(m)); if(S.musicians.length<=4) return no('Three people is not a band, it is a queue. Keep at least four.');
+  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(m.active&&active().length<=1) return no('Someone has to stay in the room. The plants can\'t hold a rhythm.');
   S.musicians = S.musicians.filter(x=>x!==m); return {ok:true};
 }
 function setActive(id,on){
   const m = mus(id); if(!m) return no(whyBusy(m)); if(!!on===m.active) return {ok:true};
-  if(on){ if(active().length>=B.maxActive) return no('Only six people fit in the room. Bench someone first.'); m.active = true; setSt(m); return {ok:true}; }
-  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(active().length<=1) return no('Someone has to stay in the room.');
+  if(on){ if(active().length>=B.maxActive) return no('Only six people fit in the room, and that is without coats. Bench someone first.'); m.active = true; setSt(m); return {ok:true}; }
+  if(inSong(m)||m.st.kind==='train') return no(whyBusy(m)); if(active().length<=1) return no('Someone has to stay in the room. The plants can\'t hold a rhythm.');
   m.active = false; setSt(m); return {ok:true};
 }
 

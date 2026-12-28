@@ -348,21 +348,21 @@ const furniture = [
   {id:'hottub', name:'Hot tub',      cost:12000,rest:0.8,  desc:'Runs on spare hot water from the laundry downstairs. Smells of lavender.'}
 ];
 const courses = [
-  {id:'postcards', name:'Postcards to Strangers', tier:1, gain:{lyr:1},                 cost:60,  time:5, energy:1, desc:'Write to ten people you have never met. Three write back. One is furious.'},
-  {id:'buckets',   name:'Bucket Drumming',        tier:1, gain:{rhy:1},                 cost:70,  time:5, energy:1, desc:'Hit every bucket in the building. Return the mop to its owner.'},
-  {id:'shower',    name:'Shower Singing',         tier:1, gain:{mel:0.8,cre:0.3},       cost:85,  time:6, energy:1, desc:'Great echo, unlimited confidence, slightly pruney fingers.'},
-  {id:'finger',    name:'Finger Painting',        tier:2, gain:{cre:1.1},               cost:110, time:6, energy:1, desc:'Paint your feelings. Your feelings turn out to be a horse.'},
-  {id:'dusting',   name:'Extreme Dusting',        tier:2, gain:{pol:1.1},               cost:120, time:6, energy:1, desc:'If you can spot one crumb on black velvet, you can spot a bad note.'},
-  {id:'rhyme',     name:'Rhyme Wrestling',        tier:2, gain:{lyr:0.7,rhy:0.5},       cost:145, time:7, energy:1, desc:'Two poets, one mat. First to rhyme with "orange" wins.'},
-  {id:'hummus',    name:'Hum with the Fridge',    tier:3, gain:{mel:1,pol:0.3},         cost:260, time:7, energy:1, desc:'The fridge has perfect pitch. It has been waiting years for a duet.'},
-  {id:'trampoline',name:'Trampoline Maths',       tier:3, gain:{rhy:1,cre:0.3},         cost:290, time:7, energy:2, desc:'Count to four while upside down. Then do it in seven.'},
-  {id:'eaves',     name:'Bus Stop Listening',     tier:3, gain:{lyr:0.9,cre:0.5},       cost:330, time:8, energy:1, desc:'Sit quietly and write down what people say. It is mostly about knees.'},
-  {id:'opera',     name:'Opera for Beginners',    tier:4, gain:{mel:1,lyr:0.5},         cost:640, time:8, energy:2, desc:'Learn to sing "pass the salt" for eleven minutes.'},
-  {id:'watch',     name:'Watch Repair Camp',      tier:4, gain:{pol:1,rhy:0.5},         cost:700, time:8, energy:1, desc:'Tiny screws, tinier screwdriver. Nobody is allowed to sneeze.'},
-  {id:'dreams',    name:'Competitive Dreaming',   tier:4, gain:{cre:1.5},               cost:760, time:9, energy:1, desc:'Nap for points. Last year\'s champion dreamed a whole musical about ducks.'},
-  {id:'llama',     name:'Llama Conducting',       tier:5, gain:{rhy:0.9,mel:0.7},       cost:1500,time:9, energy:2, desc:'Lead forty llamas through a waltz. They respect a firm elbow.'},
-  {id:'hermit',    name:'Hermit Weekend',         tier:5, gain:{lyr:0.9,cre:0.7},       cost:1650,time:10,energy:2, desc:'Two days in a cave with a pencil. The echo is a harsh editor.'},
-  {id:'goldear',   name:'Golden Ear Academy',     tier:5, gain:{pol:1,mel:0.6},         cost:1800,time:10,energy:2, desc:'Hear a pin drop, name the pin, and say which room needs a rug.'}
+  {id:'postcards', name:'Postcards to Strangers', tier:1, gain:{lyr:1},                 cost:60,  time:0, energy:1, desc:'Write to ten people you have never met. Three write back. One is furious.'},
+  {id:'buckets',   name:'Bucket Drumming',        tier:1, gain:{rhy:1},                 cost:70,  time:0, energy:1, desc:'Hit every bucket in the building. Return the mop to its owner.'},
+  {id:'shower',    name:'Shower Singing',         tier:1, gain:{mel:0.8,cre:0.3},       cost:85,  time:0, energy:1, desc:'Great echo, unlimited confidence, slightly pruney fingers.'},
+  {id:'finger',    name:'Finger Painting',        tier:2, gain:{cre:1.1},               cost:110, time:0, energy:1, desc:'Paint your feelings. Your feelings turn out to be a horse.'},
+  {id:'dusting',   name:'Extreme Dusting',        tier:2, gain:{pol:1.1},               cost:120, time:0, energy:1, desc:'If you can spot one crumb on black velvet, you can spot a bad note.'},
+  {id:'rhyme',     name:'Rhyme Wrestling',        tier:2, gain:{lyr:0.7,rhy:0.5},       cost:145, time:0, energy:1, desc:'Two poets, one mat. First to rhyme with "orange" wins.'},
+  {id:'hummus',    name:'Hum with the Fridge',    tier:3, gain:{mel:1,pol:0.3},         cost:260, time:3, energy:1, desc:'The fridge has perfect pitch. It has been waiting years for a duet.'},
+  {id:'trampoline',name:'Trampoline Maths',       tier:3, gain:{rhy:1,cre:0.3},         cost:290, time:3, energy:2, desc:'Count to four while upside down. Then do it in seven.'},
+  {id:'eaves',     name:'Bus Stop Listening',     tier:3, gain:{lyr:0.9,cre:0.5},       cost:330, time:3, energy:1, desc:'Sit quietly and write down what people say. It is mostly about knees.'},
+  {id:'opera',     name:'Opera for Beginners',    tier:4, gain:{mel:1,lyr:0.5},         cost:640, time:4, energy:2, desc:'Learn to sing "pass the salt" for eleven minutes.'},
+  {id:'watch',     name:'Watch Repair Camp',      tier:4, gain:{pol:1,rhy:0.5},         cost:700, time:4, energy:1, desc:'Tiny screws, tinier screwdriver. Nobody is allowed to sneeze.'},
+  {id:'dreams',    name:'Competitive Dreaming',   tier:4, gain:{cre:1.5},               cost:760, time:4, energy:1, desc:'Nap for points. Last year\'s champion dreamed a whole musical about ducks.'},
+  {id:'llama',     name:'Llama Conducting',       tier:5, gain:{rhy:0.9,mel:0.7},       cost:1500,time:5, energy:2, desc:'Lead forty llamas through a waltz. They respect a firm elbow.'},
+  {id:'hermit',    name:'Hermit Weekend',         tier:5, gain:{lyr:0.9,cre:0.7},       cost:1650,time:5,energy:2, desc:'Two days in a cave with a pencil. The echo is a harsh editor.'},
+  {id:'goldear',   name:'Golden Ear Academy',     tier:5, gain:{pol:1,mel:0.6},         cost:1800,time:5,energy:2, desc:'Hear a pin drop, name the pin, and say which room needs a rug.'}
 ];
 const ads = [
   {id:'flyer', name:'Flyer on a lamp post', cost:100,  time:4,  quality:1, desc:'Cheap paper, big letters. You will meet some characters.'},
@@ -558,25 +558,25 @@ function challengeText(ch){
   return 'Keep the music going'; }
 const fanTitles = ['Neighbours Complain','Neighbours Complain Politely','Known on This Street','Big in the Laundromat','Bus Stop Buskers','Gran\'s Favourite Band','Local Racket','Pub Quiz Answer','Heard Through Walls','Poster on a Lamp Post','Talk of the Town','Hummed by Strangers','Regional Nuisance','Free Sandwiches Backstage','Mobbed at the Supermarket','Own Brand of Socks','Statue in the Park','Statue with Pigeons','Theme Park Pending','Heard from the Moon','Household Name in Every House','Beyond Loud'];
 const tips = [
-  'Drag a tired musician onto the sofa. They get energy back much faster there.',
-  'Match the genre and the topic. A big grin means a perfect match.',
+  'Drag a tired musician onto the sofa. It works much faster than telling them to cheer up.',
+  'A big grin means genre and topic are a perfect match. A frown means the critics are sharpening something.',
   'The first instruments in a line-up count a little more than the last ones.',
   'Icons under an instrument show which skills it uses. Compare those numbers before you choose.',
   'Each musician is best at different things. Pick players whose strong stats fit the instrument.',
-  'Put someone on an instrument between songs to jam. Jamming earns inspiration.',
+  'Put someone on an instrument between songs. Aimless noodling is where inspiration comes from.',
   'A solo costs 30 inspiration and 1 energy. Keep the meter in the green for big points.',
   'Each player can solo once per song, only while the band is recording.',
-  'Making the same mix of genre and topic again soon will earn less. Swap things around.',
-  'Hot genres bring in more fans. Check what is hot before you start a song.',
-  'Low energy means fewer points. Rest the band before a big recording.',
+  'The same mix of genre and topic twice in a row earns less. Even gran noticed.',
+  'Hot genres bring in more fans. Check what is hot before you start, then deny that you checked.',
+  'Low energy means fewer points. A nap is a production technique.',
   'A drink fills up one musician right away. Earn them from top 10 songs, new levels and challenges.',
-  'Your writer sets the Lyrics and Creativity. Pick someone with a way with words.',
-  'Your mixer adds Polish at the end. A neat person at the mixing desk saves a messy song.',
+  'Your writer sets the Lyrics and Creativity. Pick someone who argues with crosswords.',
+  'Your mixer adds Polish at the end. Somebody who irons their socks can save a messy song.',
   'Better instruments give more points. Upgrade the ones you use the most.',
-  'Reach number 1 to open the next city. The bands there are tougher.',
+  'Reach number 1 to open the next city. The bands there are tougher and have nicer jackets.',
   'You can have up to 6 people playing. An empty spot just means fewer points.',
-  'Out of coins? You can always record another song. Every song earns something.',
-  'Stuck with a challenge you do not like? Swap it for another one.'
+  'Out of coins? Record another song. Even the bad ones pay for the biscuits.',
+  'Stuck with a challenge you don\'t like? Swap it. Dot won\'t be hurt. Much.'
 ];
 
 LU.data = {themeAlias:{snacks:'summer',pets:'home',weather:'rain',mondays:'work',sleep:'dreams',wizards:'legends',robots:'future',villains:'outlaws'}, // old topic ids in saves

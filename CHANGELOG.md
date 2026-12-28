@@ -2,6 +2,21 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 4 (December 27, 2026)
+
+Thank you for the bug report. Most of this build comes from it.
+
+- The first two cities are easier, so your first songs can reach the Top 10.
+- The first six training courses are instant. The others are much quicker.
+- A bouncing arrow shows up when you finish a goal or a challenge.
+- Dot can show you every button. It starts after her help with your first song, and it is always in How to play.
+- The line-up screen goes step by step: pick an instrument, then see who is free, who is busy and what the instrument needs. You can take people off again.
+- A radio in the menu picks what plays between songs. Every genre you own has its own station, and "Us, On Repeat" plays the style of your newest song.
+- Livelier text all over the game.
+- "Pick for me" gives you a different four every time.
+- Hot and Cold sit beside the genre name, topics are centred, and the tiny "coins" on the result screen is gone.
+- There may be a surprise for people who click a lot.
+
 ## Test build 3 (December 22, 2026)
 
 - All the singing is humming now. The "ahh" is gone from every genre, the backing voices and the vocal solos.
