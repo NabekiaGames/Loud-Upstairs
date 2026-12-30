@@ -1,0 +1,1 @@
+function init(canvas){ out=canvas; OX=out.getContext('2d',{alpha:false})||out.getContext('2d'); cv=mk(8,8); X=cv.getContext('2d',{alpha:false,willReadFrequently:true}); if(document.fonts&&document.fonts.load) document.fonts.load('20px "Loud Pixel"').then(()=>{ sprites.clear(); shell=bg=null; },()=>{}); }

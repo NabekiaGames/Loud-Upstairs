@@ -20,4 +20,4 @@ Organ, synths and everything else you hear is made by the game itself while it p
 
 ## Fonts
 
-Lilita One and Nunito, loaded from Google Fonts, SIL Open Font License 1.1.
+Loud Pixel, drawn square by square for this game. The earlier look used Lilita One and Nunito from Google Fonts, SIL Open Font License 1.1.

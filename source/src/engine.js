@@ -6,7 +6,8 @@ const SIDS = LU.STATS.map(s=>s.id);
 
 // ---------- balance numbers (tuned with test/engine/sim.js) ----------
 const B = {
-  bars:7, idle:.1, writeT:10, recT:20, mixT:8, jamT:3.5, jamInsp:5, soloCost:30,
+  bars:7, idle:.1, writeT:10, recT:20, mixT:8, jamT:3.5, jamInsp:5, jamUp:1,   // each round of jamming: seconds, inspiration, and points in every skill the instrument uses
+  soloCost:30,
   gapW:.8, gapP:1.45, gapM:.65,          // seconds between points
   pop:.2, gold:.05, goldX:3,             // size of one point pop per stat point
   slot:[1.15,1.1,1.05,1,.85,.75],        // how much each slot of a genre matters
@@ -21,11 +22,11 @@ const B = {
   start:{genres:5,themes:7}, extra:{genres:10,themes:20},   // what each new game deals out: open at the start, and for sale
   style:{genres:[600,1.85],themes:[200,1.4]},                // first price, and how much dearer each next one gets
   eco:2,                                 // money scale of a save; older saves are converted in load()
-  soft:[.7,.85], R0:1450, Rc:6, Rq:2.4,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
-  labK:.057, labP:1.2, lead:.9, idleAfter:90, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
+  soft:[.7,.85], R0:1450, Rc:6, Rq:2.45,                 // rivals: R0*(1+c/Rc)^Rq, times how far their label has come
+  labK:.072, labP:1.2, lead:.9, idleAfter:90, quietAfter:8, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
-  trend:240, swap:45, maxActive:6, maxBand:12
+  trend:240, maxActive:6, maxBand:12
 };
 const INSTR_COST = {vocals:1.1,backing:.8,guitar:1,bass:.9,drums:1,keys:1.05,decks:1.05,horn:.9,desk:.9,console:.95};
 const SEATS = {sofa:2,beanbag:1,arcade:1,hottub:2};
@@ -110,7 +111,7 @@ function blank(){
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
     song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
-    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, swapLeft:0, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
+    tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
 }
 const shuffled = l => { const a = l.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 // Each new game is dealt its own styles: a few open at once, some for sale in the store, the rest sit this game out.
@@ -176,7 +177,7 @@ function load(json){
     for(const k of ['coins','fans','insp','drinks','number1s','tries','chSeq']) S[k] = Math.floor(S[k]);
     S.rt = o.rt==null ? S.time : cap(o.rt); S.act = S.time; S.miss = clamp(fin(o.miss),0,1e6); for(const i of Object.keys(obj(o.usual))) if(instr(i)&&typeof o.usual[i]==='string') S.usual[i] = o.usual[i]; S.story = fixStory(o.story)||newStory(true);
     S.level = clamp(Math.floor(fin(o.level,1)),1,1e9); S.city = clamp(Math.floor(fin(o.city,0)),0,1e9);
-    S.soloLevel = clamp(Math.floor(fin(o.soloLevel,1)),1,1e9); S.swapLeft = clamp(fin(o.swapLeft),0,B.swap); S.lastRank = clamp(fin(o.lastRank,11),1,11);
+    S.soloLevel = clamp(Math.floor(fin(o.soloLevel,1)),1,1e9); S.lastRank = clamp(fin(o.lastRank,11),1,11);
     for(const k of SIDS) S.avgStat[k] = Math.max(8,cap(fin(obj(o.avgStat)[k],b.avgStat[k])));
     S.rivalClk = Math.min(S.rivalClk,90); S.royClk = Math.min(S.royClk,5); S.avgSong = Math.max(20,S.avgSong); S.avgFans = Math.max(5,S.avgFans); S.avgPts = Math.max(50,S.avgPts);
     S.musicians = o.musicians.map(fixMus).filter(m=>m&&!ids.has(m.id)&&ids.add(m.id)).slice(0,B.maxBand);
@@ -502,6 +503,7 @@ function bestBand(){
 }
 
 // ---------- between songs ----------
+const instrSkills = i => [...new Set((instr(i)||{stats:[]}).stats)];
 function jam(id,i){
   const m = mus(id), w = whyTired(m); if(w) return no(w);
   if(!instr(i)||i==='desk'||i==='console') return no('Nobody can jam on that.');
@@ -628,11 +630,6 @@ function claim(id){
   const i = S.challenges.findIndex(c=>c.id===id), c = S.challenges[i]; if(!c) return no('That challenge is gone.'); if(!c.done) return no('Not finished yet.');
   S.coins = cap(S.coins+c.reward.coins); S.insp += c.reward.insp; S.drinks += c.reward.drinks; S.challenges[i] = newChallenge(); return {ok:true,reward:c.reward,next:S.challenges[i]};
 }
-function swapChallenge(id){
-  const i = S.challenges.findIndex(c=>c.id===id), c = S.challenges[i]; if(!c) return no('That challenge is gone.'); if(c.done) return no('It is finished. Claim it instead.');
-  if(S.swapLeft>0) return no(`You can swap again in ${Math.ceil(S.swapLeft)} s.`);
-  S.swapLeft = B.swap; S.challenges[i] = newChallenge(); return {ok:true,next:S.challenges[i]};
-}
 
 // ---------- information for menus ----------
 const genreInfo = () => D().genres.map(g=>({genre:g,open:S.unlocked.genres.includes(g.id),hot:S.trend.hot.includes(g.id),cold:S.trend.cold.includes(g.id)}));
@@ -648,9 +645,10 @@ function newTrend(quiet){
 }
 
 // ---------- time ----------
-let lblClk = 0;
+let lblClk = 0, quiet = 0;   // quiet: seconds since the last song. After a while the other labels take a break too, so nobody is punished for jamming
 function step(dt){
-  S.time += dt; if(S.time-S.act<B.idleAfter){ S.rt += dt*(S.miss>3?Math.max(.1,1-.2*(S.miss-3)):1); if((lblClk-=dt)<=0){ lblClk = 2; labelNews(); } } if(S.swapLeft>0) S.swapLeft = Math.max(0,S.swapLeft-dt);
+  quiet = S.song ? 0 : quiet+dt;
+  S.time += dt; if(S.time-S.act<B.idleAfter&&quiet<B.quietAfter){ S.rt += dt*(S.miss>3?Math.max(.1,1-.2*(S.miss-3)):1); if((lblClk-=dt)<=0){ lblClk = 2; labelNews(); } }
   stepSong(dt);
   for(const m of S.musicians){
     const k = m.st.kind;
@@ -658,7 +656,9 @@ function step(dt){
     else if(k==='rest'){ const v = restRate(m,m.st.spot); m.energy = Math.min(B.bars,m.energy+v*dt); m.st.left = (B.bars-m.energy)/v; if(m.energy>=B.bars){ setSt(m); emit('rested',{mus:m.id}); } }
     else if(k==='jam'){
       m.st.left -= dt;
-      if(m.st.left<=0){ const n = Math.max(1,Math.round(B.jamInsp*qmul(m,'jam'))); spend(m,1); S.insp += n; S.stats.jams++; progress('insp',()=>n); emit('jam',{mus:m.id,n});
+      if(m.st.left<=0){ const n = Math.max(1,Math.round(B.jamInsp*qmul(m,'jam'))); spend(m,1); S.insp += n; S.stats.jams++; progress('insp',()=>n);
+        const gain = {}; for(const s of instrSkills(m.st.spot)){ const up = Math.min(B.jamUp,capOf(m,s)-m.stats[s]); if(up>0){ m.stats[s] = cap(m.stats[s]+up); gain[s] = up; } } m.lvl = lvlOf(m);
+        emit('jam',{mus:m.id,n,gain});
         if(m.energy<1){ setSt(m); emit('toast',{text:`${m.name} is out of energy.`,kind:'info'}); } else m.st.left += B.jamT; }
     } else if(k==='train'){ m.st.left -= dt; if(m.st.left<=0) endTraining(m); }
   }
@@ -680,7 +680,7 @@ function tick(dt){
 const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,load,serialize,tick,
   storyInfo,storyPay,scene,nextScene,sceneDone,labelInfo,limitOf:capSum,
   startSong,setWriter,setBand,setMixer,release,scrapSong,bestWriter,bestBand,bestMixer,canSolo,soloStart,soloEnd,
-  jam,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,swapChallenge,
+  jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,
   genreInfo,themeInfo,levelProgress,cityInfo,seats:SEATS,B,rivalTop,repeatMul:(g,t)=>1/(1+B.repX*repSum(g,t))};
 // Rival labels only move on while somebody is playing
 for(const n of ['startSong','setWriter','setBand','setMixer','release','soloEnd','jam','rest','drink','train','audition','hire','buy','claim','storyPay','sceneDone']){ const f = E[n]; E[n] = (...a) => { if(S) S.act = S.time; return f(...a); }; }

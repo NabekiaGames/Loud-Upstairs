@@ -2,6 +2,17 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 5 (December 29, 2026)
+
+- New look: the whole game is pixel art now. Same room, same rules, and your saved games carry on.
+- Jamming teaches. Somebody jamming on an instrument gains a steady +1 in each skill it uses, up to their own limit.
+- Point at an instrument, or tap it, to see which skills it uses. Songs now start with the Record button.
+- Every screen fits every window: phones both ways up, tablets, laptops, very wide screens and tiny windows. No buttons overlap or get cut off.
+- Dot's tour of every button no longer leaves out hot and cold genres.
+- Bigger text when Dot, the band or a pop-up note has something to say.
+- Challenges can no longer be swapped. Finish one to get the next.
+- New: Credits in the menu, with everyone who made the instruments and lettering, and your own band.
+
 ## Test build 4 (December 27, 2026)
 
 Thank you for the bug report. Most of this build comes from it.

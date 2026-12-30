@@ -593,5 +593,5 @@ function setDrag(id,px,py){ if(id==null){ if(drag){ const e=men.get(drag.id); if
   const p=toWorld(px,py), e=men.get(id); if(!e) return; if(drag&&drag.id===id&&Math.abs(p.x-drag.x)>1.5) e.dir=p.x>drag.x?1:-1; drag={id,x:p.x,y:p.y}; }
 function init(canvas){ cv=canvas; X=cv.getContext('2d',{alpha:false})||cv.getContext('2d'); if(document.fonts&&document.fonts.load) document.fonts.load('20px "Lilita One"').then(()=>{ sprites.clear(); shell=bg=null; },()=>{}); }
 const musicianPos=id=>{ const e=men.get(id); return e?at(e):null; };
-LU.scene={ init,resize,render,pan,toWorld,toScreen,pick,setDrag,highlight:l=>{ glowIds=l&&l.length?l.slice():null; },burst,fx,musicianPos,statIcon,statIconURL,itemIcon,icons:Object.keys(ICON),_dbg:{V,men,SEQ,sprites} };
+LU.scene={ init,resize,render,pan,toWorld,toScreen,pick,over:(x,y)=>{ dropPick = true; return pick(x,y); },setDrag,highlight:l=>{ glowIds=l&&l.length?l.slice():null; },burst,fx,musicianPos,statIcon,statIconURL,itemIcon,icons:Object.keys(ICON),_dbg:{V,men,SEQ,sprites} };
 })();

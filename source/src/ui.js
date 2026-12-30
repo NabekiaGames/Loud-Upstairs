@@ -6,6 +6,14 @@ const $ = id => document.getElementById(id), S = () => LU.scene, C = () => LU.ch
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sfx = n => { try{ A().sfx(n); }catch(e){} };
 
+// ---------- the size of the screen ----------
+// The layout only ever sees this box. A window too small for the menus gets a bigger box, shrunk to fit; a very large screen gets a smaller one, enlarged.
+const view = U.view = {w:innerWidth||1,h:innerHeight||1,s:1}; let refit = null;
+U.fit = () => { const W = Math.max(1,innerWidth), H = Math.max(1,innerHeight); let s = Math.min(1,Math.max(Math.min(W/320,H/560),Math.min(W/560,H/320))); if(s>=1) s = Math.max(1,Math.floor(Math.min(W/1920,H/1080)*2)/2);
+  Object.assign(view,{w:W/s,h:H/s,s}); $('game').style.cssText = s===1?'':`right:auto;bottom:auto;width:${W/s}px;height:${H/s}px;transform:scale(${s});transform-origin:0 0`; if(live){ U.peek(null); if(goalUntil) aim(); } if(refit) refit(); return view; };
+// Where something is inside that box
+const at = el => { const r = el.getBoundingClientRect(), g = $('game').getBoundingClientRect(), s = view.s, left = (r.left-g.left)/s, top = (r.top-g.top)/s, width = r.width/s, height = r.height/s; return {left,top,width,height,right:left+width,bottom:top+height}; };
+
 // ---------- small helpers ----------
 function h(tag, props, ...kids){
   const [t,...cls] = tag.split('.'), el = document.createElement(t||'div'); el.className = cls.join(' ');
@@ -32,7 +40,7 @@ const ask = (fn,...a) => { try{ return fn.apply(E,a); }catch(e){ console.error(e
 function act(r,good){ if(!r||r.ok===false){ sfx('error'); U.toast((r&&r.why)||'Not right now','bad'); return false; } if(good) sfx(good); return true; }
 
 // ---------- pictures ----------
-const dpr = () => Math.min(2,globalThis.devicePixelRatio||1);
+const dpr = () => Math.min(2,(globalThis.devicePixelRatio||1)*Math.max(1,view.s));
 function pic(src,w,hh,c){ const el = h('canvas.'+(c||'pic'),{'aria-hidden':'true'}); if(!src) return el;
   el.width = src.width; el.height = src.height; el.getContext('2d').drawImage(src,0,0); el.style.width = w+'px'; el.style.height = (hh||w*src.height/src.width)+'px'; return el; }
 function bust(m,size=64,mood){ let c; try{ c = C().bust(m.look,Math.round(size*dpr()),{mood:mood||(m.energy<1?'tired':'happy')}); }catch(e){} 
@@ -76,7 +84,7 @@ function openPanel(def){
     def.closable!==false&&h('button.round.x',{'aria-label':'Close',onclick:()=>closePanel()},ic('close',24)));
   const el = h('section.panel.s-'+def.section,{class:(def.cls||'')+(old?' swap':''),role:'dialog','aria-modal':'true','aria-label':def.title,tabindex:'-1'},head,body,foot);
   box.append(h('div.scrim',{onclick:()=>{ if(def.closable!==false&&def.scrim!==false) closePanel(); }}),el); box.hidden = false;
-  panel = {def,el,body,foot,sig:''}; draw(); if(!old) sfx('open'); el.focus({preventScroll:true}); hideGuide(); slow();
+  panel = {def,el,body,foot,sig:''}; U.peek(null); cls($('toasts'),'up',true); draw(); if(!old) sfx('open'); el.focus({preventScroll:true}); hideGuide(); slow();
 }
 function draw(){ const p = panel; if(!p) return; const keep = {}, a = document.activeElement, k = p.el.contains(a)&&a.dataset?a.dataset.k:null;
   p.el.querySelectorAll('[data-scroll]').forEach(e=>keep[e.dataset.scroll]=[e.scrollTop,e.scrollLeft]);
@@ -110,7 +118,7 @@ function buildHud(){
   put(wipe($('hud')),[ h('button.fans',{'aria-label':'Fans and charts',onclick:()=>openCharts()}, h('span.badge',null,item('fan',58)),h('span.lvl',null,hud.level = h('b',null,'1')),
       h('span.fbar',null,hud.fbar = h('i')), h('span.ftext',null,hud.ftitle = h('span'),hud.fans = h('b'))),
     h('div.chips',null,chip('coins','coin','Coins. Opens the store',()=>openStore()),
-      chip('insp','insp','Inspiration',()=>U.toast('Inspiration pays for solos, 30 a go. Drag someone onto an instrument and let them noodle for more.')),
+      chip('insp','insp','Inspiration',()=>U.toast('Inspiration pays for solos, 30 a go. Drag someone onto an instrument and let them jam for more.')),
       chip('drinks','drink','Drinks',()=>U.toast('One drink fills up one person. Don\'t ask what is in it. Win more with hits and challenges.'))),
     h('button.round.menu',{'aria-label':'Menu',onclick:()=>openMenu()},ic('menu',26)),
     h('div.news',null,hud.city = h('button.tag',{onclick:()=>openCharts()}),hud.trend = h('span.trend')), hud.quest = h('button.quest',{hidden:true,onclick:()=>U.openGoals('story')},item('challenge',26),hud.qtext = h('span'),hud.qn = h('b')), hud.arrow = h('button.goalarrow',{hidden:true,onclick:()=>{ goals = []; goalOff(); U.openGoals(arrowTab); }}) ]);
@@ -124,14 +132,14 @@ function buildHud(){
 // A bouncing arrow at the goals line (or at the Goals button, for challenges) whenever something is finished. It waits until the screen is free.
 let goals = [], goalUntil = 0, arrowTab = 'story';
 U.goalDone = (t,tab) => { goals.push([t,tab]); };
-function goalOff(){ goalUntil = 0; show(hud.arrow,false); cls(hud.quest,'done',false); hud.n_chal.classList.remove('pointed'); }
-function goalTick(free){ const now = performance.now(); if(goalUntil&&(now>goalUntil||!free)){ if(!free&&goalUntil-now>2500) return void show(hud.arrow,false); goalOff(); } if(!free) return; if(goalUntil){ show(hud.arrow,true); return; } const g = goals.shift(); if(!g) return;
-  arrowTab = g[1]||'story'; const nav = arrowTab==='chal'; put(wipe(hud.arrow),[h('span.ptr',{'aria-hidden':'true'},ic('back',34)),h('span',null,h('b',null,nav?'Challenge done! ':'Goal done! '),g[0]),ic('check',24)]); cls(hud.arrow,'low',nav||hud.quest.hidden); cls(hud.quest,'done',!nav); cls(hud.n_chal,'pointed',nav); show(hud.arrow,true); goalUntil = now+7000; aim(); }
-// Down by the buttons: right above Goals, with the arrow over it
-function aim(){ const a = hud.arrow, low = a.classList.contains('low'); a.style.left = a.style.bottom = ''; if(!low) return; const g = $('game').getBoundingClientRect(), n = hud.n_chal.getBoundingClientRect(), w = a.offsetWidth, x = n.left+n.width/2-g.left, l = LU.clamp(x-w/2,12,Math.max(12,g.width-w-12)); a.style.left = l+'px'; a.style.bottom = g.bottom-n.top+34+'px'; a.style.setProperty('--px',x-l+'px'); }
+function goalOff(){ goalUntil = 0; show(hud.arrow,false); cls($('game'),'goaling',false); cls(hud.quest,'done',false); hud.n_chal.classList.remove('pointed'); }
+function goalTick(free){ const now = performance.now(); if(goalUntil&&(now>goalUntil||!free)){ if(!free&&goalUntil-now>2500){ cls($('game'),'goaling',false); return void show(hud.arrow,false); } goalOff(); } if(!free) return; if(goalUntil){ show(hud.arrow,true); cls($('game'),'goaling',true); return; } const g = goals.shift(); if(!g) return;
+  arrowTab = g[1]||'story'; const nav = arrowTab==='chal'; put(wipe(hud.arrow),[h('span.ptr',{'aria-hidden':'true'},ic('back',34)),h('span',null,h('b',null,nav?'Challenge done! ':'Goal done! '),g[0]),ic('check',24)]); const low = nav||hud.quest.hidden; cls(hud.arrow,'low',low); if(low) $('bottom').insertBefore(hud.arrow,$('nav')); else $('hud').append(hud.arrow); cls($('game'),'goaling',true); cls(hud.quest,'done',!nav); cls(hud.n_chal,'pointed',nav); show(hud.arrow,true); goalUntil = now+7000; aim(); }
+// Down by the buttons it has a row of its own, and its tip points at Goals
+function aim(){ const a = hud.arrow; if(!a.classList.contains('low')) return; const n = at(hud.n_chal), b = at(a); a.style.setProperty('--px',LU.clamp(n.left+n.width/2-b.left,24,Math.max(24,b.width-24))+'px'); }
 let moved = false, slowIn = 0, actSig = '', newsSig = '', faceSig = '', lastRoyal = 0;
 U.update = (state,dt) => {
-  if(!live){ live = true; actSig = newsSig = faceSig = ''; tw.coins = state.coins; tw.insp = state.insp; tw.fans = state.fans; show($('hud'),true); show($('bottom'),true); if(moved){ moved = false; hud.n_record.focus({preventScroll:true}); } }
+  if(!live){ live = true; actSig = null; newsSig = faceSig = ''; tw.coins = state.coins; tw.insp = state.insp; tw.fans = state.fans; show($('hud'),true); show($('bottom'),true); if(moved){ moved = false; hud.n_record.focus({preventScroll:true}); } }
   for(const k in tw){ const to = state[k]||0; if(tw[k]!==to){ tw[k] += (to-tw[k])*Math.min(1,dt*9); if(Math.abs(to-tw[k])<.6) tw[k] = to; } }
   text(hud.coins,LU.fmt(tw.coins)); text(hud.insp,LU.fmt(tw.insp)); text(hud.drinks,LU.fmt(state.drinks)); text(hud.fans,LU.fmt(tw.fans));
   const g = state.song; if(g){ for(const s of LU.STATS){ const v = LU.fmt((g.points||{})[s.id]||0), el = hud.pts[s.id]; if(el.textContent!==v){ el.textContent = v; bump(hud.ptsBox[s.id]); } }
@@ -149,11 +157,11 @@ function slow(){
   const q = U.tracker(); show(hud.quest,!!q); if(q&&q.key!==hud.qkey){ const grew = hud.qkey!=null; hud.qkey = q.key; text(hud.qtext,q.text); text(hud.qn,q.count); cls(hud.quest,'ready',q.ready); if(grew&&!calm()) bump(hud.quest); }
   const ready = (s.challenges||[]).some(c=>c.done)||!!(q&&q.ready), afford = !g&&!!affordable(); cls(hud.n_chal,'dot',ready); cls(hud.n_store,'glow',!!affordable()); cls(hud.n_band,'dot',!!(s.audition&&s.audition.people));
   cls(hud.n_record,'busy',!!g); const w = waiting(); cls(hud.n_record,'dot',!!w);
-  show($('tablet'),!!g); if(g){ text(hud.tname,genre(g.genre).name+' about '+theme(g.theme).name.toLowerCase()); const t = g.phase==='write'?known(g.genre,g.theme):g.tier; if(faceSig!==String(t)){ faceSig = String(t); wipe(hud.tface).append(face(t,38)); if(g.phase!=='write'&&!calm()) bump(hud.tface); } } else faceSig = '';
+  show($('tablet'),!!g); cls($('game'),'singing',!!g); if(g){ text(hud.tname,genre(g.genre).name+' about '+theme(g.theme).name.toLowerCase()); const t = g.phase==='write'?known(g.genre,g.theme):g.tier; if(faceSig!==String(t)){ faceSig = String(t); wipe(hud.tface).append(face(t,38)); if(g.phase!=='write'&&!calm()) bump(hud.tface); } } else faceSig = '';
   action(g,w);
   if(panel&&!holding&&panel.def.sig&&panel.def.sig()!==panel.sig) draw(); if(panel){ if(panel.purse) text(panel.purse,LU.fmt(s.coins)); if(panel.def.tick) panel.def.tick(); }
   if(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden&&!(g&&g.phase!=='write')&&!holding){ if(!(!g||!g.writer)||(!U.storyStep()&&!(!g&&!pops.length&&s.seenTips.tour==='due'&&U.tour()))){ if(pops.length&&!U.sceneOn()&&!dlg) pops.shift()(); } }
-  goalTick(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden); if(goalUntil&&hud.arrow.classList.contains('low')) hideGuide(); else guide(s,g,w,ready,afford);
+  peekDraw(); goalTick(!panel&&!dlg&&!solo&&!U.sceneOn()&&$('title').hidden); if(goalUntil&&hud.arrow.classList.contains('low')) hideGuide(); else guide(s,g,w,ready,afford);
 }
 let shopAt = 0, shopHit = null; function affordable(){ const n = performance.now(); if(n-shopAt>900){ shopAt = n; shopHit = (ask(E.shop)||[]).find?.(x=>x.ok)||null; } return shopHit; }
 function waiting(){ const g = E.state&&E.state.song; if(!g) return null;
@@ -170,9 +178,22 @@ function action(g,w){ const box = $('action'); let sig = '';
   put(box,[h('div.solodock',null,h('button.btn.big.solo',{class:best?'pulse':'','aria-disabled':best?null:'true',onclick:()=>best?startSolo(best.m,best.i):(sfx('error'),U.toast(one.why,'bad'))},bust(one.m,52),h('span',null,'Solo!'),h('small',null,item('insp',22),'30')),
     list.length>1&&h('div.who',{style:`--n:${list.length>4?3:2}`,role:'group','aria-label':'Who plays the solo'},list.map(x=>h('button',{class:(x===one?'on ':'')+(x.ok?'':'off'),'aria-pressed':x===one?'true':'false','aria-label':x.m.name+(x.used?', done':x.ok?'':', '+x.why),onclick:()=>{ if(!x.ok){ sfx('error'); return U.toast(x.used?x.m.name+' already had a solo':x.why,'bad'); } soloPick = x.m.id; actSig = ''; slow(); }},bust(x.m,40),x.used&&h('i.tick',null,ic('check',14))))))]); }
 
+// ---------- what an instrument uses ----------
+// Shown while the mouse is over an instrument, after a tap on it, and while carrying somebody over it. It never blocks a tap.
+let peekAt = null, peekSig = '', peekEnd = 0;
+U.peek = (i,x,y,o) => { o = o||{}; const box = $('peek'); if(!i||!live){ if(peekAt){ peekAt = null; peekSig = ''; show(box,false); wipe(box); } return; }
+  const same = peekAt&&peekAt.i===i&&peekAt.who===o.who; if(!same||o.stay) peekAt = {i,x,y,who:o.who}; if(o.stay) peekEnd = performance.now()+7000; else if(!same) peekEnd = 0; peekDraw(); };
+function peekDraw(){ if(!peekAt) return; if(U.isModal()||(peekEnd&&performance.now()>peekEnd)) return U.peek(null); const i = peekAt.i, I2 = inst(i), sk = E.instrSkills(i), by = E.state.musicians.find(m=>m.st.spot===i&&m.id!==peekAt.who), who = mus(peekAt.who), one = m => m.name.split(' ')[0], full2 = m => sk.every(s=>full100(m,s));
+  const note = i==='desk'?'Whoever writes the song sits here.':i==='console'?'Whoever mixes the song sits here.':by?(by.st.kind==='jam'?(full2(by)?one(by)+' has learned all they can here. It still earns inspiration.':one(by)+' is jamming. +1 to each skill, again and again.'):one(by)+' is playing this one.'):who?(full2(who)?one(who)+' has learned all they can here. It still earns inspiration.':'Let go to jam. +1 to each skill, again and again.'):'Drag someone here to jam. +1 to each skill, again and again.';
+  const m = who||by, sig = [i,note,m&&sk.map(s=>m.stats[s])].join('|'); if(sig===peekSig) return; peekSig = sig; const box = wipe($('peek'));
+  put(box,[h('b.pkname',null,item(i,30),h('span',null,I2.name)),h('span.pkuse',null,sk.map(s=>h('span.sk',null,stat(s,24),h('span',null,LU.stat(s).name),m&&h('b',null,LU.fmt(m.stats[s]||0))))),h('small',null,note)]); show(box,true);
+  // Above the pointer if there is room, and clear of the buttons at the top and bottom
+  const w = box.offsetWidth, hh = box.offsetHeight, up = at($('hud')).bottom+6, lo = at($('bottom')).top-hh-6, t = peekAt.y-hh-26>=up?peekAt.y-hh-26:peekAt.y+30;
+  box.style.left = LU.clamp(peekAt.x-w/2,8,Math.max(8,view.w-w-8))+'px'; box.style.top = LU.clamp(t,Math.min(up,Math.max(6,lo)),Math.max(6,lo))+'px'; }
+
 // ---------- Dot's hints ----------
 let tip = null, tipWait = 0;
-function hideGuide(){ if(tip){ wipe($('guide')); if(tip.glow) cls(tip.glow,'pulse',false); tip = null; } }
+function hideGuide(){ cls($('game'),'hinting',false); if(tip){ wipe($('guide')); if(tip.glow) cls(tip.glow,'pulse',false); tip = null; } }
 function guide(s,g,w,ready,afford){
   if(panel||dlg||solo||U.sceneOn()||!$('title').hidden) return hideGuide();
   const songs = (s.stats||{}).songs||0, first = songs===0, tired = s.musicians.some(m=>m.active&&m.energy<4&&m.st.kind==='idle');
@@ -181,12 +202,12 @@ function guide(s,g,w,ready,afford){
     ['solo',g&&g.phase==='record'&&s.insp>=30&&g.left<g.total-2,U.lesson()?'Step 4 of 6. Tap a small face to choose who shows off, then tap Solo. Keep tapping to hold the light in the green.':'Tap Solo! It is loud, it is showy, and it is worth a lot of points.'],
     ['after',!g&&songs===1&&s.seenTips.lesson==='done','That\'s your first song, and nobody called the police! Next time, put people in different places and see which numbers grow.',hud.n_band],
     ['claim',!g&&(s.challenges||[]).some(c=>c.done),'You finished a challenge. Your prize is going cold.',hud.n_chal], ['shop',!g&&songs>0&&afford,'Your coins are burning a hole in the sofa. Something in the Store is in reach.',hud.n_store],
-    ['rest',!g&&songs>0&&tired,'Somebody is asleep with their eyes open. Drag them onto the sofa.'], ['jam',!g&&songs>1&&s.insp<30,'Out of ideas? Drag someone onto an instrument. Noodling earns inspiration for solos.'],
+    ['rest',!g&&songs>0&&tired,'Somebody is asleep with their eyes open. Drag them onto the sofa.'], ['jam',!g&&songs>1&&s.insp<30,'Out of ideas? Drag someone onto an instrument. Jamming earns inspiration, and +1 to both skills that instrument uses.'],
     ['limits',!g&&songs>5&&s.musicians.filter(m=>m.active&&atLimit(m)>=2).length>=2,'Some of the band have learned all they can hold. Hold auditions: new people have higher limits.',hud.n_band], ['train',!g&&songs>2,'Train makes your players better. There are buckets involved.',hud.n_train]];
   const now = performance.now();
   if(tip){ const t = T.find(x=>x[0]===tip.k); if(!t||!t[1]){ if(now-tip.at>1500||!t[1]){ if(tip.k!=='start') learn(tip.k); hideGuide(); tipWait = now+(first?800:9000); } } return; }
   if(now<tipWait) return; const t = T.find(x=>x[1]&&(x[4]||!seen(x[0]))); if(!t) return;
-  tip = {k:t[0],at:now,glow:t[3]}; if(t[3]) cls(t[3],'pulse',true);
+  tip = {k:t[0],at:now,glow:t[3]}; cls($('game'),'hinting',true); if(t[3]) cls(t[3],'pulse',true);
   $('guide').append(h('button.bubble',{'aria-label':t[2]+' Tap to hide',onclick:()=>{ learn(t[0]); hideGuide(); tipWait = performance.now()+(t[4]?20000:5000); }},dot(64),h('span',null,t[2])));
 }
 
@@ -231,10 +252,10 @@ function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.
       put(b,[U.coach(3)||strip('line','Pick an instrument, then pick who plays it. Nobody can play two at once. The drummer tried.'),
         h('h3.lstep',null,h('i',null,'1'),h('span',null,'Pick an instrument'),h('small.lhelp',null,!placed?'Nobody has a job yet':spare?(spare===1?'One person still has nothing to do':spare+' people still have nothing to do'):'Everybody has a job. Time to record!')),
         h('div.slots',null,G.slots.map(i=>{ const m = mus(band[i]), I2 = inst(i), ok = owned(i); return h('button.slot',{class:(i===slot?'on ':'')+(m?'':'none ')+(ok?'':'shut'),'data-k':'s'+i,'aria-pressed':i===slot?'true':'false','aria-label':I2.name+', '+(m?m.name:ok?'empty':'not owned'),onclick:()=>{ if(!ok){ sfx('error'); return U.toast(`You don't own ${I2.name.toLowerCase()} yet. Look in the Store.`,'bad'); } slot = i; draw(); }},
-            h('span.stop',null,item(i,34),h('b',null,I2.name)),m?bust(m,46):h('span.hole',null,ok?ic('plus',22):ic('lock',20)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name:ok?'Empty':'Not owned')); })),
+            h('span.stop',null,item(i,34),h('b',null,I2.name)),m?bust(m,46):h('span.hole',null,ok?ic('plus',22):ic('lock',20)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name.split(' ')[0]:ok?'Empty':'Not owned')); })),
         h('div.lwho',{style:`--at:${G.slots.indexOf(slot)}`},h('h3.lstep',null,h('i',null,'2'),h('span',null,mus(band[slot])?mus(band[slot]).name.split(' ')[0]+' is on '+inst(slot).name.toLowerCase():'Who is on '+inst(slot).name.toLowerCase()+'?'),h('small.lneed',null,'It uses ',need.map((s,i)=>[i?h('span',null,' and '):null,h('span.sk',null,stat(s,24),LU.stat(s).name)])),mus(band[slot])&&btn('Take off',{cls:'small white',k:'off',fn:()=>{ delete band[slot]; draw(); }})),
         h('div.tray',{'data-scroll':'tray'},actives().map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':at?'placed ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; if(!was) slot = G.slots.find(i=>owned(i)&&!band[i]&&actives().some(x=>!whyNot(x)&&!Object.values(band).includes(x.id)))||slot; } draw(); }},
-          bust(m,54),h('span.tpn',null,h('b',null,m.name.split(' ')[0]),pips(m)),h('span.pst',null,need.map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.job.no',null,m.energy<1?'No energy':JOB[m.st.kind]):at===slot?h('small.job.here',null,'On this'):at?h('small.job',null,item(at,20),'On '+inst(at).name.toLowerCase()):h('small.job.free',null,'Free')),m.energy<1&&drinkBtn(m)); })))]);
+          bust(m,54),h('span.tpc',null,h('span.tpr',null,h('b',null,m.name.split(' ')[0]),why?h('small.job.no',null,m.energy<1?'No energy':JOB[m.st.kind]):at===slot?h('small.job.here',null,'On this'):at?h('small.job',null,item(at,20),'On '+inst(at).name.toLowerCase()):h('small.job.free',null,'Free')),h('span.tpr',null,h('span.pst',null,need.map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),pips(m)))),m.energy<1&&drinkBtn(m)); })))]);
       const n = Object.values(band).filter(Boolean).length, last = usual(), nl = Object.keys(last).length; if(nl&&Object.keys(last).some(i=>band[i]!==last[i])) f.append(btn('Same as last time',{cls:'white',k:'last',fn:()=>{ band = {...last}; slot = G.slots.find(i=>owned(i)&&!band[i])||G.slots[0]; draw(); }})); f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'Somebody has to play something.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
 function openMixer(){ if(!E.state.song) return; let sel = null;
   openPanel({id:'mixer',section:'store',title:'Who mixes it?',icon:item('console',44),wait:true,sig:peopleSig,
@@ -256,10 +277,10 @@ function openResults(){ const g = E.state.song; if(!g) return; if(!titleDraft) t
 function release(title){ const cityWas = (ask(E.cityInfo)||{}).name, r = ask(E.release,title); if(!act(r)) return; learn('name'); if(U.lesson()){ E.state.seenTips.lesson = 'done'; E.state.seenTips.tour = 'due'; } titleDraft = ''; earned = {}; openRelease(r.result,cityWas); }
 function openRelease(r,cityWas){
   const lists = E.state.charts||[], ch = lists.find(c=>c.city===(r.city&&r.city.name||r.city)&&c.entries.some(e=>e.mine&&e.title===r.title))||lists.find(c=>c.entries.some(e=>e.mine&&e.title===r.title))||lists[0]||{entries:[]};
-  const rows = (r.chart&&r.chart.length?r.chart:ch.entries).slice(0,10), at = r.rank?rows.findIndex(e=>e.mine&&e.title===r.title):-1, H = innerWidth<701?32:38; let timers = [], done = false;
-  const place = (el,i) => el.style.transform = `translateY(${i*H}px)`;
+  const rows = (r.chart&&r.chart.length?r.chart:ch.entries).slice(0,10), at = r.rank?rows.findIndex(e=>e.mine&&e.title===r.title):-1; let timers = [], done = false;
+  const place = (el,i) => el.style.transform = `translateY(calc(var(--h)*${i}))`;
   openPanel({id:'release',section:'chart',title:cityName(r.city)||cityWas||'Charts',icon:ic('pin',34),cls:'wide release',closable:false,wait:true,onClose:()=>timers.forEach(clearTimeout),
-    render(b,f){ const list = h('div.chart',{style:`--rows:${Math.max(rows.length,1)};--h:${H}px`}), nums = rows.map((_,i)=>{ const n = h('span.num',null,String(i+1)); place(n,i); return n; }); put(list,nums);
+    render(b,f){ const list = h('div.chart',{style:`--rows:${Math.max(rows.length,1)}`}), nums = rows.map((_,i)=>{ const n = h('span.num',null,String(i+1)); place(n,i); return n; }); put(list,nums);
       const els = rows.map(e=>h('div.crow',{class:e.mine?'mine':''},h('b',null,e.title),h('small',null,e.label&&U.labelDot(e.label),e.band),h('em',null,LU.fmt(e.score)))); put(list,els);
       const star = els[at], others = els.filter((_,i)=>i!==at); let pos = rows.length-1; const lay = () => { let j = 0; for(let i=0;i<rows.length;i++) if(star&&i===pos) place(star,i); else if(others[j]) place(others[j++],i); };
       if(star) star.classList.add('now'); lay();
@@ -300,7 +321,7 @@ function startSolo(m,i){ if(!act(ask(E.soloStart,m.id))) return; learn('solo'); 
   const cv = h('canvas.star',{'aria-hidden':'true'}), led = h('div.led',{role:'img','aria-label':'Power meter. Stay in the green.'}); for(let k=0;k<N;k++){ const f = (k+.5)/N, e = h('i',{class:f<.45?'b':f<.8?'g':'r'}); leds.push(e); led.prepend(e); }
   const time = h('i'), msg = h('p.smsg',{role:'status'},'Tap to start. Green is good. Red is your uncle at a wedding.'), tap = h('button.tap',{'data-quiet':true,'aria-label':'Tap'},h('span',null,'TAP')), sc = h('b',null,'0%');
   put(box,[h('div.beam.b1'),h('div.beam.b2'),h('div.stop1',null,h('b.sname',null,m.name),h('span.time',{'aria-label':'Time left'},time)),h('div.stage',null,led,cv,h('div.score',null,h('small',null,'In the green'),sc)),msg,tap,h('p.keys',null,'Mouse, finger or Space')]); box.hidden = false; box.className = ''; tap.focus({preventScroll:true});
-  const d = dpr(); let W = 0, Hh = 0; const size = () => { const r = cv.getBoundingClientRect(); W = r.width; Hh = r.height; cv.width = W*d; cv.height = Hh*d; }; size(); addEventListener('resize',size); const g = cv.getContext('2d');
+  const d = dpr(); let W = 0, Hh = 0; const size = () => { const r = at(cv); W = r.width; Hh = r.height; cv.width = W*d; cv.height = Hh*d; }; size(); addEventListener('resize',size); const g = cv.getContext('2d');
   const zone = () => st.v>=.8?'r':st.v>=.45?'g':'b';
   const hit = () => { if(st.over) return; st.on = true; st.taps++; st.v = Math.min(1,st.v+.095); st.kick = 1; st.lastTap = performance.now(); const z = zone(); try{ A().solo(i,st.v); }catch(e){} sfx(z==='r'?'soloRed':'soloHit'); paint(); if(!calm()) tap.animate([{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:110}); };
   let was = -1, wz = ''; const paint = () => { const n = Math.round(st.v*N), z = zone(); if(n!==was){ leds.forEach((e,k)=>{ if((k<n)!==(k<was)||was<0) cls(e,'on',k<n); }); was = n; } if(z!==wz&&st.on){ wz = z; box.className = 'z'+z; text(msg,z==='r'?'Too hot! Time burns faster':z==='g'?'That\'s it! Hold it there':'Faster!'); } };
@@ -356,7 +377,7 @@ function openAudition(){ openPanel({id:'aud',section:'band',title:'Auditions',ic
 function rewards(r){ return h('span.pst',null,[['coin',r.coins],['insp',r.insp],['drink',r.drinks]].filter(x=>x[1]).map(x=>h('span.gain',null,item(x[0],26),'+'+LU.fmt(x[1])))); }
 const challengeSig = () => JSON.stringify((E.state.challenges||[]).map(c=>[c.id,Math.floor(c.have),c.done]));
 function challenges(b){ put(b,[(E.state.challenges||[]).map(c=>{ const fr = LU.clamp(c.have/c.goal,0,1); return h('div.course.chal',{class:c.done?'done':''},h('div',null,h('b',null,D().challengeText(c)),h('div.wait',null,h('span.meter',null,h('i',{style:`transform:scaleX(${c.done?1:fr})`})),h('b',null,c.done?'Done!':c.kind==='top'?'':LU.fmt(Math.min(c.have,c.goal))+' / '+LU.fmt(c.goal))),rewards(c.reward||{})),
-      h('div.buy',null,c.done?btn('Claim',{cls:'white pulse',k:'cl'+c.id,fn:()=>{ if(act(ask(E.claim,c.id),'coin')){ learn('claim'); draw(); } }}):btn('Swap',{cls:'small white',k:'sw'+c.id,icon:ic('again',18),aria:'Swap this challenge for another',fn:()=>{ if(act(ask(E.swapChallenge,c.id),'whoosh')) draw(); }}))); }),
+      c.done&&h('div.buy',null,btn('Claim',{cls:'white pulse',k:'cl'+c.id,fn:()=>{ if(act(ask(E.claim,c.id),'coin')){ learn('claim'); draw(); } }}))); }),
       h('p.note',null,'Finish one, grab the prize, and a new one appears. Dot has a drawer full of them.')]); }
 const openChallenges = () => U.openGoals('chal');
 // The store has five shelves. Styles sells new genres and topics; which ones is dealt at the start of each game.
@@ -385,23 +406,23 @@ function openCharts(tab){ if(typeof tab==='string') chartTab = tab; openPanel({i
     if(chartTab==='fame'){ const box2 = (v,l) => h('div.fact',null,h('b',null,v),h('small',null,l)), st = s.stats||{}; put(box,[h('div.sum.card',null,item('fan',54),h('p',null,h('b',null,'Level '+(lp.level||s.level)+': '+(lp.title||'')),h('small',null,LU.fmt(s.fans)+' fans. '+LU.fmt(Math.max(0,(lp.next||0)-(lp.cur||0)))+' more for the next level.'))),h('div.facts',null,box2(LU.fmt(s.number1s||0),'Number 1 hits'),box2(LU.fmt(s.best||0),'Best score'),box2(LU.fmt(st.songs||0),'Songs'),box2(LU.fmt(st.solos||0),'Solos'),box2(LU.fmt((s.city&&s.city.index!=null?s.city.index:ci.index||0)+1),'Cities reached'),box2(LU.fmt(ci.pop||0),'People in '+(ci.name||'town')))]); } } }); }
 
 // ---------- menu ----------
-const HOW = [['record','Tap Record. Pick a genre, a topic and somebody with a pencil.'],['band','Choose who plays what. The little icons show which skills matter.'],['insp','Tap Solo while recording. Keep the meter green and pull a face.'],['coin','Songs earn coins and fans. Coins go to the Store. Fans go to the bus stop and talk about you.'],['sofa','Tired players score less. Drag them onto the sofa, or tap them and hand over a drink.'],['drums','Drag someone onto an instrument to noodle about. That earns inspiration for solos.'],['train','Train people between songs. The early courses take no time at all.'],['fan','Get to number 1 to reach the next city. The other labels get stronger as time goes on.'],['band','Everybody has a limit for each skill. New people from auditions can go further, and they know it.'],['challenge','Goals shows the story and what to do next. Escape opens the menu.']];
+const HOW = [['record','Tap Record. Pick a genre, a topic and somebody with a pencil.'],['band','Choose who plays what. The little icons show which skills matter.'],['insp','Tap Solo while recording. Keep the meter green and pull a face.'],['coin','Songs earn coins and fans. Coins go to the Store. Fans go to the bus stop and talk about you.'],['sofa','Tired players score less. Drag them onto the sofa, or tap them and hand over a drink.'],['drums','Drag someone onto an instrument to jam. That earns inspiration for solos and +1, again and again, to the skills it uses. Point at or tap an instrument to see which.'],['train','Train people between songs. The early courses take no time at all.'],['fan','Get to number 1 to reach the next city. The other labels get stronger as time goes on.'],['band','Everybody has a limit for each skill. New people from auditions can go further, and they know it.'],['challenge','Goals shows the story and what to do next. Escape opens the menu.']];
 function openHow(from){ openPanel({id:'how',section:'menu',title:'How to play',icon:dot(46),back:from===false?null:openMenu,render(b){ put(b,[h('div.how',null,HOW.map(([i,t])=>h('div',null,item(i,44),h('p',null,t)))),h('div.mrow',null,btn('What people are good at',{cls:'green',fn:()=>U.openLesson(1,true)}),btn('Show me every button',{cls:'white',fn:()=>{ closePanel(true); U.tour(); }}),btn('Show me a first song',{cls:'white',fn:()=>{ E.state.seenTips.lesson = 'on'; for(const k of ['watch','solo','after']) delete E.state.seenTips[k]; closePanel(true); U.toast('Dot will help you with the next song you start.','good'); }})),(D().tips||[]).length&&h('div.strip',null,dot(46),h('p',null,LU.pick(D().tips)))]); } }); }
 const pack = () => { const s = E.serialize(), j = typeof s==='string'?s:JSON.stringify(s), b = new TextEncoder().encode(j); let o = ''; for(let i=0;i<b.length;i+=8192) o += String.fromCharCode(...b.subarray(i,i+8192)); return btoa(o); };
 const unpack = c => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s+/g,'')),x=>x.charCodeAt(0))));
 function loadCode(code){ let o; try{ o = unpack(code); if(!o||!Array.isArray(o.musicians)||!o.musicians.length) throw 0; }catch(e){ sfx('error'); U.toast('That code does not look right. Copy all of it, even the ugly bits, and try again.','bad'); return; }
   const go = () => { let r; const was = E.state?pack():null; if(live) save(); try{ r = E.load(o); }catch(e){ r = {ok:false}; } if(r&&r.ok===false){ if(was) E.load(unpack(was)); sfx('error'); return U.toast(r.why||'That code could not be loaded.','bad'); } LU.saves.start(); begin(); U.toast('Welcome back, '+E.state.band+'!','good'); };
   if(LU.saves.full()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } go(); }
-function begin(){ if(panel) closePanel(true); $('title').hidden = true; wipe($('title')); live = false; earned = {}; titleDraft = ''; pops = []; hideGuide(); tipWait = performance.now()+500; pending = false; moved = true; onNew(); }
+function begin(){ if(panel) closePanel(true); $('title').hidden = true; wipe($('title')); live = false; earned = {}; titleDraft = ''; pops = []; goals = []; goalOff(); hideGuide(); tipWait = performance.now()+500; pending = false; moved = true; onNew(); }
 function codeBox(){ const t = h('textarea.field',{rows:'2',placeholder:'Paste a save code here','aria-label':'Save code',spellcheck:'false','data-k':'code'}); return [t,btn('Load code',{cls:'white',fn:()=>t.value.trim()?loadCode(t.value):(sfx('error'),U.toast('Paste a code first.','bad'))})]; }
 let save = () => false; U.onSave = fn => { save = fn; };
 function openMenu(){ openPanel({id:'menu',section:'menu',title:'Menu',icon:item('settings',44),cls:'wide menu',render(b){ const s = E.state.settings = E.state.settings||{music:.6,sfx:.8}, vol = (k,l) => h('label.vol',null,h('span',null,l),h('input',{type:'range',min:'0',max:'100',value:String(Math.round((s[k]??.7)*100)),'data-k':k,oninput:e=>{ E.state.settings[k] = e.target.value/100; try{ A().setVolumes({music:E.state.settings.music,sfx:E.state.settings.sfx}); }catch(x){} },onchange:()=>sfx('tap')}));
   const out = h('textarea.field',{rows:'2',readonly:true,hidden:true,'aria-label':'Your save code'}), [t,load] = codeBox();
-  put(b,[h('div.mrow',null,btn('Back to the band',{cls:'green',fn:()=>closePanel()}),btn('Save and load',{cls:'pink',icon:item('record',28),fn:()=>U.openSaves()}),btn('How to play',{cls:'white',icon:dot(30),fn:openHow}),btn('Report a bug',{cls:'white',fn:()=>U.openBug()})),
+  put(b,[h('div.mrow',null,btn('Back to the band',{cls:'green',fn:()=>closePanel()}),btn('Save and load',{cls:'pink',icon:item('record',28),fn:()=>U.openSaves()}),btn('How to play',{cls:'white',icon:dot(30),fn:openHow}),btn('Report a bug',{cls:'white',fn:()=>U.openBug()}),btn('Credits',{cls:'white',fn:()=>U.openCredits()})),
     h('div.card',null,vol('music','Music'),vol('sfx','Sounds'),h('div.mrow',null,h('span.radio',null,item('decks',34),h('span',null,h('small',null,'On the radio'),h('b',null,U.stationName()))),btn('Change station',{cls:'white',fn:()=>U.openRadio()}))),
     h('div.card',null,h('b',null,'Save code'),h('p',null,'The game saves by itself on this device. Use a code to move a band to another one.'),h('div.mrow',null,btn('Copy my code',{cls:'green',fn:async()=>{ out.value = pack(); out.hidden = false; out.focus(); out.select(); let ok = false; try{ await navigator.clipboard.writeText(out.value); ok = true; }catch(e){ try{ ok = document.execCommand('copy'); }catch(x){} } U.toast(ok?'Copied! Keep it somewhere safe. Not in a sock.':'Select the code and copy it.',ok?'good':''); }})),out,t,h('div.mrow',null,load)),
     h('div.card',null,h('b',null,'New band'),h('p',null,'New people, new genres, new topics and a new tour. '+E.state.band+' stays in your saved bands.'),h('div.mrow',null,btn('Start a new band',{cls:'red',why:LU.saves.full()?`There is room for ${LU.saves.max} bands. Delete one in Save and load first.`:'',fn:()=>{ save(); closePanel(true); U.showTitle(E.starterPool()); }}))),
-    h('p.note',null,'Loud Upstairs, test build '+LU.config.build+'. '+(LU.audio._credit?LU.audio._credit():''))]); } }); }
+    h('p.note',null,'Loud Upstairs, test build '+LU.config.build+'.')]); } }); }
 
 // ---------- title and new band ----------
 const LINE = (() => { const sock = (x,c) => `<path d="M${x} 20v34q0 6-7 9l-13 6q-9 3-11-4t6-10l9-5V20z" fill="${c}"/><path d="M${x-16} 28h16" />`, tee = (x,c,d) => `<path d="M${x} 20l-18 9-14 17 13 10 7-6v46h52V50l7 6 13-10-14-17-18-9q-14 9-28 0z" fill="${c}"/>${d}`;
@@ -413,7 +434,8 @@ function dealt(){ const u = E.state.unlocked, row = (name,l) => h('div.unl',null
 U.showTitle = pool => { const box = wipe($('title')); box.hidden = false; if(panel) closePanel(true); show($('hud'),false); show($('bottom'),false); const old = live; live = false; pool = pool||E.starterPool();
   const logo = small => h('h1.logo',{class:small?'small':'','aria-label':'Loud Upstairs'},h('span',null,'Loud'),h('span',null,'Upstairs'));
   const leave = () => { box.hidden = true; wipe(box); };
-  const one = () => { const crewW = innerHeight<640?96:innerWidth<700?Math.min(150,innerWidth/3):innerHeight<780?140:170; put(wipe(box),[h('div.wall'),h('div.line',{html:LINE,'aria-hidden':'true'}),h('div.cover',null,logo(),h('p.tagline',null,'Your band. One room. Very patient neighbours.'),h('div.crew',{'aria-hidden':'true'},pool.slice(0,innerWidth<700?4:5).map((m,i)=>full(m,crewW,crewW*1.27,['cheer','idle','solo','idle','cheer'][i]))),
+  const crewSize = () => view.h<640?96:view.w<700?Math.min(150,view.w/3):view.h<780?140:170; let crewW = 0; refit = () => { if(!box.hidden&&box.querySelector('.cover')&&crewSize()!==crewW) one(); };
+  const one = () => { crewW = crewSize(); put(wipe(box),[h('div.wall'),h('div.line',{html:LINE,'aria-hidden':'true'}),h('div.cover',null,logo(),h('p.tagline',null,'Your band. One room. Very patient neighbours.'),h('div.crew',{'aria-hidden':'true'},pool.slice(0,view.w<700?4:5).map((m,i)=>full(m,crewW,crewW*1.27,['cheer','idle','solo','idle','cheer'][i]))),
       h('div.covbtn',null,btn('Start a band',{cls:'big red pulse',fn:two}),h('div.mrow',null,old&&btn('Back to '+E.state.band,{cls:'white',fn:leave}),LU.saves.list.length>0&&btn('Saved bands',{cls:'white',fn:()=>U.openSaves('title')}),btn('I have a save code',{cls:'white',fn:()=>{ openPanel({id:'code',section:'menu',title:'Load a band',render(b,f){ const [t,l] = codeBox(); b.append(t); f.append(l); }}); }}))))]); };
   let name = D().bandName(LU.rng(Math.random()*4294967296)), withStory = true; const picked = [];
   let rolls = 0; const secret = {13:'Thirteen Black Cats',69:'Extremely Nice',420:'The Snack Emergency'}, jokes = {13:'Thirteen clicks. How unlucky.',69:'Nice.',420:'That was 420 clicks. Drink some water.'};
@@ -449,7 +471,7 @@ U.init = engine => { E = engine; buildHud(); const game = $('game');
   E.on('royalty',e=>{ const n = performance.now(); if(!live||n-lastRoyal<2500||!(e.coins>=1)||calm()) return; lastRoyal = n; const f = h('i.plus',null,'+'+LU.fmt(e.coins)); hud.coins.parentNode.append(f); setTimeout(()=>f.remove(),1000); });
   E.on('toast',e=>U.toast(e.text,e.kind)); };
 // Building blocks for ui2.js
-U._kit = {h,put,wipe,text,show,cls,btn,item,dot,ic,money,rewards,openPanel,closePanel,dialog,sure,confetti,act,ask,sfx,face,purse,empty,calm,dpr,pic,full,bust,stat,statRows,topStat,pips,goodAt,genre,challenges,challengeSig,openMenu,draw:()=>draw(),begin,engine:()=>E,live:()=>live,save:()=>save(),data:()=>{ const s = E.serialize(); return typeof s==='string'?JSON.parse(s):s; },code:()=>pack()};
+U._kit = {at,h,put,wipe,text,show,cls,btn,item,dot,ic,money,rewards,openPanel,closePanel,dialog,sure,confetti,act,ask,sfx,face,purse,empty,calm,dpr,pic,full,bust,stat,statRows,topStat,pips,goodAt,genre,challenges,challengeSig,openMenu,draw:()=>draw(),begin,engine:()=>E,live:()=>live,save:()=>save(),data:()=>{ const s = E.serialize(); return typeof s==='string'?JSON.parse(s):s; },code:()=>pack()};
 // Handy for tests.
 U.tour = () => false; U.coach = () => null; U.lesson = () => false; U.sceneOn = () => false; U.tracker = () => null; U.storyStep = () => false;   // ui2.js fills these in
 U._open = {writer:openWriter,lineup:openLineup,mixer:openMixer,results:openResults,release:openRelease,band:openBand,train:openTrain,audition:openAudition,challenges:openChallenges,store:openStore,charts:openCharts,menu:openMenu,how:openHow,song:openSong,solo:startSolo,close:closePanel};

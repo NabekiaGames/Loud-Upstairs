@@ -3,8 +3,8 @@ const {open,OUT,sleep}=require('./lib'), [w=1280,h=720]=process.argv.slice(2).ma
 (async()=>{ const {b,p,errs}=await open(w,h,{touch:w<700}); const tag=w+'x'+h; let n=0, taps=0, bad=0;
   const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) bad++; };
   const shot=async k=>{ await sleep(350); await p.screenshot({path:`${OUT}/${tag}-f${String(++n).padStart(2,'0')}-${k}.png`}); };
-  const click=async s=>{ taps++; const l=p.locator(s).first(); await l.waitFor({state:'visible',timeout:4000}); await l.evaluate(e=>e.scrollIntoView({block:'nearest'})); const r=await l.boundingBox(), x=r.x+r.width/2, y=r.y+r.height/2;
-    const top=await l.evaluate((e,[x,y])=>{ const t=document.elementFromPoint(x,y), a=e.closest('button')||e; return a.contains(t)||(t&&t.className)||'nothing'; },[x,y]); if(top!==true) throw Error(s+' is covered by '+top); await p.mouse.click(x,y); await sleep(120); }, ev=f=>p.evaluate(f);
+  const click=async(s,again=3)=>{ if(again===3) taps++; const l=p.locator(s).first(); await l.waitFor({state:'visible',timeout:4000}); await l.evaluate(e=>e.scrollIntoView({block:'nearest'})); const r=await l.boundingBox(); if(!r&&again){ await sleep(150); return click(s,again-1); } const x=r.x+r.width/2, y=r.y+r.height/2;
+    const top=await l.evaluate((e,[x,y])=>{ const t=document.elementFromPoint(x,y), a=e.closest('button')||e; return a.contains(t)||(t&&t.className)||'nothing'; },[x,y]); if(top!==true&&again){ await sleep(150); return click(s,again-1); } /* measured in the middle of a redraw: look again */ if(top!==true) throw Error(s+' is covered by '+top); await p.mouse.click(x,y); await sleep(120); }, ev=f=>p.evaluate(f);
   try{
     await shot('title'); await click('text=Start a band'); await click('text=Pick for me'); await shot('pickers'); await click('text=Move in'); for(let k=0;k<4;k++){ await sleep(350); if(await p.locator('.scskip').count()) await p.locator('.scskip').click({force:true}); } await click('.dialog .btn'); await sleep(900); await click('text=I\'ve done this before'); await sleep(600); await shot('room');
     ok(await ev(()=>LU.engine.state.musicians.length===4&&!LU.ui.isModal()),'new game started'); taps=0;

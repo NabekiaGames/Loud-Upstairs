@@ -1,0 +1,3 @@
+// how high above the feet the energy bar sits: pixel people are 52 squares tall, less when seated, more in a hat
+const tall=e=>2*((e.to&&e.to.sit&&!e.path&&!(drag&&drag.id===e.id)?(e.key==='hottub'?32:44):e.key==='drums'&&!e.path?46:53)+(e.m.look&&e.m.look.hat?8:5));
+function energyBar(c,x,y,e){ const q=clamp(Math.round(e*2),0,14), k=q>=8?'l':q>=4?'y':'r', R=PX.R; c.save(); c.setTransform(1,0,0,1,0,0); x=Math.round((x-V.x)*V.k)-8; y=Math.round((y-V.y)*V.k)-2; R(c,x-1,y,17,5,'k'); for(let i=0;i<7;i++){ R(c,x+i*2,y+1,2,3,'n'); if(q>i*2) R(c,x+i*2,y+(q>i*2+1?1:2),1,q>i*2+1?3:2,k),R(c,x+i*2+1,y+(q>i*2+1?1:2),i===6?0:1,q>i*2+1?3:2,k); } c.restore(); }

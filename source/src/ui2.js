@@ -17,7 +17,7 @@ function play(def,done){
   let i = -1, timer = 0, whole = '';
   const card = def.k==='intro'&&h('button.sccard',{'data-quiet':'1',onclick:()=>next()},h('small',null,'Chapter '+(def.chapter+1)),h('b',null,def.title),h('span',null,T().chapters[def.chapter].blurb),h('em',null,'Tap to begin'));
   wipe(box); put(box,[h('div.scrim'),h('div.sctop',null,h('span',null,def.k==='intro'||def.k==='outro'?'Chapter '+(def.chapter+1)+': '+def.title:def.title),skip),h('div.scstage',null,spots),talk,say,card]); box.hidden = false; $('game').classList.add('scening'); on = {next,skip:end}; cls(talk,'gone',!!card);
-  const stand = (w,x) => { const k = side(w); if(has[k]!==w){ has[k] = w; const H = Math.round(Math.min(330,innerHeight*.42,innerWidth*.56)); let c; try{ c = LU.chars.full(x.look,Math.round(H*.8*K.dpr()),Math.round(H*K.dpr()),'idle'); }catch(e){} wipe(spots[k]).append(K.pic(c,H*.8,H,'full')); if(!calm()) spots[k].animate([{transform:`translateX(${k?60:-60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'}); } return k; };
+  const stand = (w,x) => { const k = side(w); if(has[k]!==w){ has[k] = w; const H = Math.round(Math.min(330,U.view.h*.42,U.view.w*.56)); let c; try{ c = LU.chars.full(x.look,Math.round(H*.8*K.dpr()),Math.round(H*K.dpr()),'idle'); }catch(e){} wipe(spots[k]).append(K.pic(c,H*.8,H,'full')); if(!calm()) spots[k].animate([{transform:`translateX(${k?60:-60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'}); } return k; };
   function next(){ if(!on) return; if(timer){ clearInterval(timer); timer = 0; p.textContent = whole; cls(more,'on',true); return; }
     i++; if(card) card.remove(); cls(talk,'gone',false); if(i>=def.lines.length) return end(); sfx('tap'); const [w,t] = def.lines[i]; whole = fill(t); text(say,whole); cls(more,'on',false);
     if(w==='n'){ text(name,''); name.hidden = true; cls(talk,'nar',true); spots.forEach(e=>cls(e,'dim',true)); } else { const x = who(w), k = stand(w,x); name.hidden = false; text(name,x.name); name.style.background = x.color; cls(talk,'nar',false); cls(spots[k],'dim',false); cls(spots[1-k],'dim',true); if(!calm()) spots[k].firstChild.animate([{transform:'none'},{transform:'translateY(-9px)'},{transform:'none'}],{duration:210}); }
@@ -67,25 +67,25 @@ U.coach = n => U.lesson() ? h('div.coach',null,dot(62),h('div',null,h('small',nu
 const STOPS = [
   ['#hud .fans','Your fans','They start out as neighbours who complain. Win enough of them and your level goes up, and with it your prizes.'],
   ['#hud .news .tag','Where you are','This is the city you play in. Reach number 1 here and the next one opens. Tap it to see the chart.'],
-  ['#hud .trend','What people want','Hot genres win more fans, cold ones fewer. It changes all the time, like the weather, only with more trumpets.'],
+  ['#hud .trend .tag','What people want','Hot genres win more fans, cold ones fewer. It changes all the time, like the weather, only with more trumpets.'],
   ['#hud .quest','Your next goal','The next thing to do, always. Tap it for the whole list and the story so far.'],
   ['#hud .chip.coins','Coins','Songs earn them. Everything else eats them.'],
-  ['#hud .chip.insp','Inspiration','A solo costs 30. Drag somebody onto an instrument and let them noodle to get more.'],
+  ['#hud .chip.insp','Inspiration','A solo costs 30. Drag somebody onto an instrument and let them jam to get more.'],
   ['#hud .chip.drinks','Drinks','One drink wakes one person up completely. Don\'t ask what is in it.'],
-  ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration, and the floor gives them nothing at all.'],
+  ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration and them practice, and the floor gives nobody anything. Point at or tap an instrument to see its skills.'],
   ['#nav .record','Record','The big red one. Every song starts here.'],
   ['#nav .train','Train','Lessons for the band. They cost coins and a bit of energy, and some of them involve llamas.'],
   ['#nav .band','Band','See how everybody is doing, choose who is in the room, and hold auditions.'],
   ['#nav .chal','Goals','The story, plus three small challenges with prizes. An arrow shows up here when you have finished one.'],
   ['#nav .store','Store','Instruments, gear, sofas, new genres and new topics. This is where the coins go.'],
   ['#hud .menu','Menu','Saves, the radio, how loud I am allowed to be, and a place to complain when something breaks. Escape opens it too.']];
-U.tour = () => { if(on||!K.live()) return false; const s = E().state, box = $('scene'); s.seenTips.tour = 'done'; const stops = STOPS.filter(x=>x[0]==='room'||(document.querySelector(x[0])||{}).offsetParent); let i = -1;
+U.tour = () => { if(on||!K.live()) return false; const s = E().state, box = $('scene'); s.seenTips.tour = 'done'; $('game').classList.add('touring'); const stops = STOPS.filter(x=>x[0]==='room'||(document.querySelector(x[0])||{}).offsetParent); let i = -1;
   const ring = h('div.ring',{'aria-hidden':'true'}), head = h('b'), p = h('p',{'aria-live':'polite'}), n = h('small'), go = h('button.btn.big.green',{'data-quiet':'1',onclick:()=>next()},h('span',null,'Next')), card = h('div.tourcard',null,LU.ui._kit.dot(76),h('div',null,n,head,p),h('div.tbtn',null,h('button.btn.white',{'data-quiet':'1',onclick:()=>{ sfx('tap'); end(); }},h('span',null,'Skip')),go));
   wipe(box); put(box,[ring,card]); box.classList.add('tour'); box.hidden = false; on = {next,skip:end}; const lay = () => { if(i>=0&&i<stops.length) place(); }; addEventListener('resize',lay);
-  function place(){ const g = $('game').getBoundingClientRect(), sel = stops[i][0]; let r; if(sel==='room'){ const w = Math.min(g.width*.7,760), H = g.height*.36; r = {left:g.left+(g.width-w)/2,top:g.top+g.height*.3,width:w,height:H}; } else r = document.querySelector(sel).getBoundingClientRect();
+  function place(){ const g = {left:0,top:0,width:U.view.w,height:U.view.h}, sel = stops[i][0]; let r; if(sel==='room'){ const w = Math.min(g.width*.7,760), H = g.height*.36; r = {left:g.left+(g.width-w)/2,top:g.top+g.height*.3,width:w,height:H}; } else r = K.at(document.querySelector(sel));
     const m = sel==='room'?0:8, top = r.top-g.top-m, hh = r.height+2*m; Object.assign(ring.style,{left:r.left-g.left-m+'px',top:top+'px',width:r.width+2*m+'px',height:hh+'px'}); const low = top+hh/2>g.height*.55; card.style.top = card.style.bottom = ''; if(low) card.style.bottom = Math.max(12,g.height-top+18)+'px'; else card.style.top = Math.min(top+hh+18,g.height-card.offsetHeight-12)+'px'; }
   function next(){ i++; if(i>=stops.length) return end(); sfx('tap'); text(n,(i+1)+' of '+stops.length); text(head,stops[i][1]); text(p,stops[i][2]); text(go.firstChild,i===stops.length-1?'Got it':'Next'); place(); go.focus({preventScroll:true}); }
-  function end(){ if(!on) return; on = null; removeEventListener('resize',lay); box.classList.remove('tour'); box.hidden = true; wipe(box); }
+  function end(){ if(!on) return; on = null; removeEventListener('resize',lay); $('game').classList.remove('touring'); box.classList.remove('tour'); box.hidden = true; wipe(box); }
   next(); return true; };
 
 // ---------- the radio ----------
@@ -98,6 +98,19 @@ U.stationName = () => { const v = place2(); return v==='off'?'Nothing. Just the 
 U.openRadio = () => openPanel({id:'radio',section:'menu',title:'Radio',icon:item('decks',44),cls:'wide',back:K.openMenu,render(b){ const v = place2(), s = E().state, last = s.catalog[s.catalog.length-1];
   const row = (id,name,what) => h('button.station',{class:id===v?'on':'','data-k':'r'+id,'aria-pressed':id===v?'true':'false',onclick:()=>{ s.settings.radio = id; radioOn(); K.draw(); }},h('span.dial',{'aria-hidden':'true'},id===v?ic('check',22):''),h('span',null,h('b',null,name),h('small',null,what)));
   put(b,[h('p.note.left',null,'What the room listens to between songs. Buy a new genre in the Store and its station comes with it.'),h('div.stations',null,row('lounge','Laundry FM','Dot\'s own station. Easy listening, light on the starch.'),row('last','Us, On Repeat',last?'The style of your newest song: '+K.genre(last.genre).name:'The style of your newest song. Make one first.'),s.unlocked.genres.map(g=>row(g,STATIONS[g]||K.genre(g).name+' FM',K.genre(g).name)),row('off','Nothing. Just the pipes','They bang in four four, mostly.'))]); }});
+
+// ---------- credits ----------
+// Same facts as CREDITS.md. The electric piano's licence (CC BY 4.0) needs its name, link and "changed" note to stay here.
+const PLAYED = [['Electric piano','Based on samples from jRhodes3d by Jeffrey Learman, cut and trimmed for the game',['jRhodes3d','https://github.com/sfzinstruments/jlearman.jRhodes3d'],['CC BY 4.0','https://creativecommons.org/licenses/by/4.0']],
+  ['Guitars, basses, saxophone and rock drums','Karoryfer Samples'],['Steel-string guitar','Jeffrey Learman, from Discord SFZ GM Bank'],['Grand piano','Splendid Grand Piano, samples by Akai'],['Studio and brushed drums','Virtuosity Drums'],
+  ['Brass, strings, woodwind, upright piano, mallets, harmonica, banjo and hand percussion','Versilian Studios: VSCO 2 Community Edition and VCSL'],['Humming','Shaped with Legato Vocal Tutorial'],['Electronic drums','Sonic Pi sample set, from freesound.org'],['Organ and synths','Made by the game while it plays']];
+U.openCredits = () => openPanel({id:'credits',section:'menu',title:'Credits',icon:item('record',44),cls:'wide credits',back:K.openMenu,render(b){ const s = E().state;
+  const link = ([t,u]) => h('a',{href:u,target:'_blank',rel:'noopener'},t), row = (what,who,...links) => h('div.credrow',null,h('span',null,what),h('b',null,who,links.length?h('small',null,links.map(link)):null));
+  put(b,[h('div.card.cbig',null,h('b',null,'Loud Upstairs'),h('p',null,'A game by NabekiaGames')),
+    h('div.card',null,h('b',null,'Tonight\'s band: '+s.band),s.musicians.map(m=>row(m.name,'As themselves'))),
+    h('div.card',null,h('b',null,'Recorded instruments'),PLAYED.map(p=>row(...p)),h('p',null,'Everything except the electric piano is public domain or CC0. Thank you to everyone who gave their sounds away.')),
+    h('div.card',null,h('b',null,'Lettering'),row('Lilita One and Nunito','Google Fonts, SIL Open Font License 1.1')),
+    h('div.card',null,h('b',null,'Thank you'),row('Testers','Everyone who sent in a bug report'),row('Towels','Dot'),row('Complaints','The downstairs neighbours'))]); } });
 
 // ---------- goals: story and challenges ----------
 let tab = 'story';

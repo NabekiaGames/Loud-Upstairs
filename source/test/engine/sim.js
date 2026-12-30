@@ -15,6 +15,8 @@ const BOTS = {
   onecombo:{combo:'one'},
   superman:{train:'one'},
   itemsonly:{train:0}, trainonly:{items:0,hire:0},
+  // jams everybody until they drop, then waits for them to rest, before every song
+  jammer:{think:24,line:'eye',solo:.55,jam:2},
   nosolo:{solo:0,jam:0}, optimal:{think:6,solo:.95}
 };
 function choose(o){
@@ -59,9 +61,9 @@ function people(o){
   for(const m of s.musicians.filter(m=>m.active&&m.st.kind==='idle')){
     if(o.drink&&m.energy<2&&s.drinks>2) E.drink(m.id);
     else if(o.rest&&m.energy<4) for(const f of ['hottub','arcade','beanbag','sofa']) if(s.items[f]&&s.musicians.filter(x=>x.st.spot===f).length<2){ E.rest(m.id,f); break; }
-    if(o.jam&&m.st.kind==='idle'&&m.energy>5&&s.insp<150){ const i = pick(D.instruments.slice(0,8)); E.jam(m.id,i.id); }
+    if(o.jam&&m.st.kind==='idle'&&m.energy>5&&(o.jam>1||s.insp<150)){ const i = pick(D.instruments.slice(0,8)); E.jam(m.id,i.id); }
   }
-  for(const m of s.musicians) if(m.st.kind==='jam'&&m.energy<3) E.idle(m.id);
+  for(const m of s.musicians) if(m.st.kind==='jam'&&m.energy<(o.jam>1?1.1:3)) E.idle(m.id);
 }
 let M;
 function play(name,hours,seed){
@@ -74,7 +76,7 @@ function play(name,hours,seed){
     rows.push({bot:name,at:t>=3600?t/3600+' h':t/60+' min',songs:s.stats.songs,city:s.city,'max gap min':((M.gap||0)/60).toFixed(1),level:s.level,stats:LU.fmt(avg(m=>Object.values(m.stats).reduce((x,y)=>x+y))),lvl:Math.round(avg(m=>m.lvl)),items:Math.round(D.instruments.reduce((x,i)=>x+s.items[i.id],0)/10),styles:s.unlocked.genres.length+'/'+s.unlocked.themes.length,solo:s.soloLevel,best:LU.fmt(s.best),coins:LU.fmt(s.coins),perSong:LU.fmt(s.avgSong),drinks:s.drinks,insp:s.insp,band:s.musicians.length}); M.gap = 0; } };
   while(s.time<end){
     seenCh(); if(process.env.STORY&&s.story.fin) break;
-    people(o); spendCoins(o); wait(o.think*(.7+.6*R())/2); people(o); mark();
+    people(o); spendCoins(o); wait(o.think*(.7+.6*R())/2); people(o); if(o.jam>1&&!s.story.fin) { for(let k=0;k<30;k++){ wait(2); people(o); } for(let k=0;k<40&&s.musicians.some(m=>m.active&&m.energy<5);k++){ for(const m of s.musicians) if(m.st.kind==='jam') E.idle(m.id); wait(2); people({...o,jam:0}); } spendCoins(o); } mark();
     if(o.songs===0){ wait(5); continue; }
     const c = choose(o); let r = E.startSong(c.g,c.t); if(!r.ok) throw Error(r.why);
     let n = 0; const until = f => { let k = 0; while(!f()){ people(o); wait(2); if(++k>200){ M.stall++; return; } } };

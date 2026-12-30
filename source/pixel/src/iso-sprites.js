@@ -1,0 +1,2 @@
+const SS=4, SMOOTH=/^(beam|pool|puff|neon)/;
+function spr(key,bx,fn){ let s=sprites.get(key); if(!s){ const k=V.k, x0=Math.floor(bx[0]*k)/k, y0=Math.floor(bx[1]*k)/k, w=Math.ceil(bx[2]*k)+1, h=Math.ceil(bx[3]*k)+1, n=SMOOTH.test(key)?1:SS, q=mk(w*n,h*n), c=q.getContext('2d'); c.scale(k*n,k*n); c.translate(-x0,-y0); fn(c); s={q:n>1?LU.pxGrid.shrink(q,n,w,h):q,x:x0,y:y0,w:w/k,h:h/k}; sprites.set(key,s); } return s; }

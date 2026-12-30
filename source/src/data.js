@@ -563,7 +563,7 @@ const tips = [
   'The first instruments in a line-up count a little more than the last ones.',
   'Icons under an instrument show which skills it uses. Compare those numbers before you choose.',
   'Each musician is best at different things. Pick players whose strong stats fit the instrument.',
-  'Put someone on an instrument between songs. Aimless noodling is where inspiration comes from.',
+  'Put someone on an instrument between songs. Aimless noodling is where inspiration comes from, and it teaches them a thing or two.',
   'A solo costs 30 inspiration and 1 energy. Keep the meter in the green for big points.',
   'Each player can solo once per song, only while the band is recording.',
   'The same mix of genre and topic twice in a row earns less. Even gran noticed.',
@@ -575,8 +575,7 @@ const tips = [
   'Better instruments give more points. Upgrade the ones you use the most.',
   'Reach number 1 to open the next city. The bands there are tougher and have nicer jackets.',
   'You can have up to 6 people playing. An empty spot just means fewer points.',
-  'Out of coins? Record another song. Even the bad ones pay for the biscuits.',
-  'Stuck with a challenge you don\'t like? Swap it. Dot won\'t be hurt. Much.'
+  'Out of coins? Record another song. Even the bad ones pay for the biscuits.'
 ];
 
 LU.data = {themeAlias:{snacks:'summer',pets:'home',weather:'rain',mondays:'work',sleep:'dreams',wizards:'legends',robots:'future',villains:'outlaws'}, // old topic ids in saves
