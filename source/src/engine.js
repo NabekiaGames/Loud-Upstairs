@@ -27,7 +27,10 @@ const B = {
   labK:.072, labP:1.2, lead:.9, idleAfter:90, quietAfter:8, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
-  trend:240, maxActive:6, maxBand:12
+  trend:240, maxActive:6, maxBand:12,
+  hirePow:1.3, hireUp:1.165,                                              // every hire makes the next one this much dearer
+  adOpen:[[0,1],[1,3],[2,6]],                                // when each kind of audition opens: story chapter (0 is the first), or fan level when there is no story
+  room:[{cost:25000,add:4,open:[2,6]},{cost:100000,add:4,open:[4,14]}]   // more places in the band, one after the other
 };
 const INSTR_COST = {vocals:1.1,backing:.8,guitar:1,bass:.9,drums:1,keys:1.05,decks:1.05,horn:.9,desk:.9,console:.95};
 const SEATS = {sofa:2,beanbag:1,arcade:1,hottub:2};
@@ -111,7 +114,7 @@ function blank(){
   items[(furn('sofa')||D().furniture[0]).id] = 1;
   return {v:1, seed:(Math.random()*4294967296)|0, band:'The Band', time:0, eco:B.eco, coins:120, fans:0, level:1, insp:35, drinks:3, city:0,
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
-    song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
+    song:null, room:0, hires:0, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
     tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
 }
@@ -182,7 +185,8 @@ function load(json){
     S.soloLevel = clamp(Math.floor(fin(o.soloLevel,1)),1,1e9); S.lastRank = clamp(fin(o.lastRank,11),1,11);
     for(const k of SIDS) S.avgStat[k] = Math.max(8,cap(fin(obj(o.avgStat)[k],b.avgStat[k])));
     S.rivalClk = Math.min(S.rivalClk,90); S.royClk = Math.min(S.royClk,5); S.avgSong = Math.max(20,S.avgSong); S.avgFans = Math.max(5,S.avgFans); S.avgPts = Math.max(50,S.avgPts);
-    S.musicians = o.musicians.map(fixMus).filter(m=>m&&!ids.has(m.id)&&ids.add(m.id)).slice(0,B.maxBand);
+    S.room = clamp(Math.floor(fin(o.room)),0,B.room.length); S.hires = clamp(Math.floor(fin(o.hires)),0,1e4);
+    S.musicians = o.musicians.map(fixMus).filter(m=>m&&!ids.has(m.id)&&ids.add(m.id)).slice(0,maxBand());
     if(!S.musicians.length) S.musicians = starterPool().slice(0,4).map(fixMus);
     let n = 0; for(const m of S.musicians) if(m.active&&++n>B.maxActive) m.active = false;
     if(!n) S.musicians[0].active = true;
@@ -551,22 +555,31 @@ function learned(m,gain){
 }
 
 // ---------- the band ----------
+const maxBand = () => B.maxBand+B.room.slice(0,S.room).reduce((a,r)=>a+r.add,0);
+const isOpen = ([ch,lv]) => { const T = S.story; return !T||T.free ? S.level>=lv : T.fin||T.ch>=ch; };
+const opensAt = ([ch,lv]) => !S.story||S.story.free ? `Opens at fan level ${lv}.` : `Opens in chapter ${ch+1} of the story.`;
+const fullWhy = () => S.room<B.room.length ? 'The band is full. Fire someone, or make more room.' : 'The band is full. The stairs are full. Fire someone first.';
+const hirePrice = s => B.price*(40+140*Math.pow(s,B.hirePow))*Math.pow(B.hireUp,S.hires);
+const adPrice = q => Number(cap(hirePrice(avgStrength()*(.73+.14*q))).toPrecision(2));   // what one of the people from this ad is likely to ask for
+// The next lot of places for the band, or null when there are no more to buy
+function roomInfo(){ const r = B.room[S.room]; if(!r) return null; const open = isOpen(r.open), why = !open?opensAt(r.open):S.coins<r.cost?`You need ${LU.fmt(r.cost-S.coins)} more coins.`:''; return {cost:r.cost,add:r.add,open,ok:!why,why}; }
+function buyRoom(){ const r = roomInfo(); if(!r) return no('There is no more room. The stairs have a limit.'); if(!r.ok) return no(r.why); S.coins -= r.cost; S.room++; return {ok:true,max:maxBand()}; }
 const avgStrength = () => { const a = active(); return a.reduce((x,m)=>x+strength(m),0)/Math.max(1,a.length); };
 const adCost = a => Math.max(1,Math.round(cap(B.price*a.cost*Math.pow(Math.max(1,avgStrength()/[1,1.6,2.8][clamp(a.quality,1,3)-1]),1.5))));
-function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. The stairs are full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
+function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), open = isOpen(B.adOpen[clamp(a.quality,1,3)-1]), why = !open?opensAt(B.adOpen[clamp(a.quality,1,3)-1]):S.audition?'An audition is already on.':S.musicians.length>=maxBand()?fullWhy():S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,open,price:adPrice(clamp(a.quality,1,3)),ok:!why,why}; }); }
 function audition(id){ const x = adInfo().find(i=>i.ad.id===id); if(!x) return no('That ad does not exist.'); if(!x.ok) return no(x.why); S.coins -= x.cost; S.audition = {ad:id,left:x.ad.time,total:x.ad.time,people:null}; return {ok:true}; }
 const newLimit = q => B.T0*B.limit.base*Math.pow(1+(S.level-1)/B.limit.lv,B.limit.pow)*B.limit.ad[clamp(q,1,3)-1];   // the better known the band, the better the people who turn up
 function fillAudition(){
   const a = by('ads',S.audition.ad), base = avgStrength(), ins = D().instruments.filter(i=>i.id!=='desk'&&i.id!=='console').map(i=>i.id), names = new Set(S.musicians.map(m=>m.name)), ppl = [];
   for(let k=0;k<3;k++){ const f = ins.splice(Math.floor(rnd()*ins.length),1)[0], t = base*(.6+.14*a.quality+.26*rnd()); let m; const lim = Math.max(newLimit(a.quality)*between(.85,1.2),B.T0*t*1.6); for(let j=0;j<9;j++){ m = makeMusician(rnd,B.T0*t,f,lim); if(!names.has(m.name)) break; } names.add(m.name);
-    const s = strength(m); m.price = Math.round(cap(B.price*(40+140*s*s)*between(.85,1.15))); ppl.push(m); }
+    const s = strength(m); m.price = Math.round(cap(hirePrice(s)*between(.85,1.15))); ppl.push(m); }
   S.audition.people = ppl; S.audition.left = 0; emit('audition',{people:ppl});
 }
 function hire(i){
   const a = S.audition, p = a&&a.people&&a.people[i]; if(!p) return no('There is nobody to hire.');
-  if(S.musicians.length>=B.maxBand) return no('The band is full. The stairs are full. Let someone go first.');
+  if(S.musicians.length>=maxBand()) return no(fullWhy());
   if(S.coins<p.price) return no(`You need ${LU.fmt(p.price-S.coins)} more coins.`);
-  S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
+  S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.hires++; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
 }
 function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on the stairs. There are a lot of stairs.'); S.audition = null; return {ok:true}; }
 const inSong = m => S.song && ['write','record','mix'].includes(S.song.phase) && JOBS[m.st.kind];
@@ -682,8 +695,8 @@ function tick(dt){
 const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,atHome,home:B.home,load,serialize,tick,
   storyInfo,storyPay,scene,nextScene,sceneDone,labelInfo,limitOf:capSum,
   startSong,setWriter,setBand,setMixer,release,scrapSong,bestWriter,bestBand,bestMixer,canSolo,soloStart,soloEnd,
-  jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,
+  jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,roomInfo,buyRoom,get maxBand(){ return maxBand(); },get fullWhy(){ return fullWhy(); },setActive,shop,buy,claim,
   genreInfo,themeInfo,levelProgress,cityInfo,seats:SEATS,B,rivalTop,repeatMul:(g,t)=>1/(1+B.repX*repSum(g,t))};
 // Rival labels only move on while somebody is playing
-for(const n of ['startSong','setWriter','setBand','setMixer','release','soloEnd','jam','rest','drink','train','audition','hire','buy','claim','storyPay','sceneDone']){ const f = E[n]; E[n] = (...a) => { if(S) S.act = S.time; return f(...a); }; }
+for(const n of ['startSong','setWriter','setBand','setMixer','release','soloEnd','jam','rest','drink','train','audition','hire','buyRoom','buy','claim','storyPay','sceneDone']){ const f = E[n]; E[n] = (...a) => { if(S) S.act = S.time; return f(...a); }; }
 })();

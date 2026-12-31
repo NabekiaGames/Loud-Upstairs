@@ -75,7 +75,7 @@ const STOPS = [
   ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration and them practice, and the floor gives nobody anything. Point at or tap an instrument to see its skills.'],
   ['#nav .record','Record','The big red one. Every song starts here.'],
   ['#nav .train','Train','Lessons for the band. They cost coins and a bit of energy, and some of them involve llamas.'],
-  ['#nav .band','Band','See how everybody is doing, choose who is in the room, and hold auditions.'],
+  ['#nav .band','Band','See how everybody is doing, choose who is in the room, hold auditions, and fire people.'],
   ['#nav .chal','Goals','The story, plus three small challenges with prizes. An arrow shows up here when you have finished one.'],
   ['#nav .store','Store','Instruments, gear, sofas, new genres and new topics. This is where the coins go.'],
   ['#hud .menu','Menu','Saves, the radio, how loud I am allowed to be, and a place to complain when something breaks. Escape opens it too.']];

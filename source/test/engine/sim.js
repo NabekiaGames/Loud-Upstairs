@@ -46,7 +46,7 @@ function spendCoins(o){
     if(o.items) for(const x of E.shop()) if(x.ok&&x.kind!=='genre'&&x.kind!=='theme'){ const w = x.id==='solo'?.12:x.kind==='furniture'?.02:x.id==='desk'?.16:x.id==='console'?.15:.12*(x.level<9?1:1);
       const B = E.B, f = x.id==='solo'?(Math.pow(1+1/x.level,B.soloPow)-1):B.item/(1+B.item*(x.level-1)); opts.push({v:w*(x.kind==='furniture'?.3/(1+x.level):f)/x.cost,go:()=>E.buy(x.id),b:1}); }
     const sum = m=>Object.values(m.stats).reduce((a,b)=>a+b,0), stuck = s.musicians.filter(m=>m.active&&sum(m)>.8*E.limitOf(m)).length, need = left.some(m=>m.kind==='hire'||m.kind==='talent');
-    if(o.hire&&!s.audition&&(s.musicians.length<6||stuck>1||need)) for(const a of E.adInfo()) if(a.ok&&s.coins>a.cost*2.6) opts.push({v:(stuck>1||need?9:.12)*(need||stuck>1?a.ad.quality:1)/(stuck>1||need?1:a.cost),go:()=>E.audition(a.ad.id)});
+    if(o.hire&&!s.audition&&(s.musicians.length<6||stuck>1||need)) for(const a of E.adInfo()) if(a.ok&&s.coins>a.cost*1.3+a.price*1.1) opts.push({v:(stuck>1||need?9:.12)*(need||stuck>1?a.ad.quality:1)/(stuck>1||need?1:a.cost),go:()=>E.audition(a.ad.id)});
     if(!opts.length) return; 
     if(o.buy==='random'&&R()<.5) return;
     const x = o.buy==='random'?pick(opts):opts.reduce((a,b)=>b.v>a.v?b:a), r = x.go(); if(!r.ok) return;

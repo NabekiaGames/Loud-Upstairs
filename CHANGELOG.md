@@ -2,6 +2,14 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 7 (December 30, 2026)
+
+- Auditions open one by one. The flyer is there from the start, the radio spot opens in chapter 2 and the talent scout in chapter 3. Without the story they open at fan levels 3 and 6.
+- Every person you hire makes the next one 16.5% more expensive. Starting prices are lower to make up for it, and each audition shows about what people will cost.
+- Fire a band member from their page in Band. (The button used to say Let go.)
+- More room in the band: 4 more places for 25,000 coins from chapter 3, and 4 more for 100,000 from chapter 5. That makes 20 people, enough for a full Country band and a full Metal one.
+- The Band screen shows everyone's kind of music, and the bench is sorted by it.
+
 ## Test build 6 (December 30, 2026)
 
 - Solos show the real instrument. Drummers drum, keyboard players play the keys, DJs scratch, singers sing.

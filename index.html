@@ -614,6 +614,7 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 @container (max-width:700px){.cpic .kind{display:none}.ownnote{order:3;flex:1 0 100%}.cpic{align-self:stretch;height:auto;place-items:start center;padding-top:12px}}
 @container (max-width:559px){#game .starter .kind{position:static;grid-area:2/2/3/3;align-self:end;justify-self:center;transform:none;margin-bottom:6px;font-size:15px;padding:2px 8px}#game .starter .pst{align-self:start;padding:3px 0 0}}
 @container (max-width:389px){#game .starter .kind{position:relative;left:auto;top:auto;bottom:auto;justify-self:end;max-width:none;margin-right:3px;font-size:15px;padding:2px 5px}}
+.mkind{order:-1;position:relative;margin-top:-17px;padding:1px 9px;border-radius:99px;background:var(--ink);color:#f4efdc!important;font:900 15px/1.35 var(--disp)!important}.mcard .bust{order:-2}.more{font:800 15px/1.2 var(--body);opacity:.9;margin-left:8px}
 
 /* ===== pixel version: square, flat, one lettering ===== */
 :root{--ink:#1b1b2a;--deep:#1b1b2a;--cream:#f4efdc;--mustard:#ecc94b;--pink:#d98aa6;--disp:"Loud Pixel",monospace;--body:"Loud Pixel",monospace}
@@ -684,7 +685,7 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 // Things to change before sharing the game. No other code here.
 globalThis.LU = globalThis.LU||{};
 LU.config = {
-  build:6,   // goes up by one with every release; version.txt and the change log use the same number
+  build:7,   // goes up by one with every release; version.txt and the change log use the same number
   // Private bug inbox. The downloaded game can send to it. The web page may not, so there players copy the report instead.
   inbox:'https://loud-upstairs-bugs.nabekiagames.workers.dev/'
 };
@@ -4083,7 +4084,10 @@ const B = {
   labK:.072, labP:1.2, lead:.9, idleAfter:90, quietAfter:8, // each studio upgrade lifts a label's songs: (1+labK*upgrades)^labP. Labels stand still while nobody plays
   limit:{start:280, base:7, lv:4, pow:1.6, ad:[.75,1,1.3], room:1.5},   // how far people can grow: starters, then new people by fan level and ad
   fanBase:45, fanPow:2.5,
-  trend:240, maxActive:6, maxBand:12
+  trend:240, maxActive:6, maxBand:12,
+  hirePow:1.3, hireUp:1.165,                                              // every hire makes the next one this much dearer
+  adOpen:[[0,1],[1,3],[2,6]],                                // when each kind of audition opens: story chapter (0 is the first), or fan level when there is no story
+  room:[{cost:25000,add:4,open:[2,6]},{cost:100000,add:4,open:[4,14]}]   // more places in the band, one after the other
 };
 const INSTR_COST = {vocals:1.1,backing:.8,guitar:1,bass:.9,drums:1,keys:1.05,decks:1.05,horn:.9,desk:.9,console:.95};
 const SEATS = {sofa:2,beanbag:1,arcade:1,hottub:2};
@@ -4167,7 +4171,7 @@ function blank(){
   items[(furn('sofa')||D().furniture[0]).id] = 1;
   return {v:1, seed:(Math.random()*4294967296)|0, band:'The Band', time:0, eco:B.eco, coins:120, fans:0, level:1, insp:35, drinks:3, city:0,
     musicians:[], items, soloLevel:1, tour:0, unlocked:{genres:[],themes:[]}, forSale:{genres:[],themes:[]}, bought:{genres:0,themes:0}, known:{}, recent:[], trend:{hot:[],cold:[],left:B.trend},
-    song:null, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
+    song:null, room:0, hires:0, charts:[], catalog:[], best:0, number1s:0, royalties:[], audition:null, challenges:[],
     stats:{songs:0,solos:0,jams:0,trained:0,upgrades:0,hired:0,top10:0,perfects:0,coins:0,points:0}, settings:{music:.6,sfx:.8}, seenTips:{},
     tries:0, avgSong:220, avgFans:30, avgPts:300, avgStat:{lyr:85,cre:110,mel:80,rhy:50,pol:45}, lastRank:11, royAcc:0, royClk:0, rivalClk:50, chSeq:1, rt:0, act:0, miss:0, usual:{}, soft:1, labLv:{}, story:newStory(true)};
 }
@@ -4238,7 +4242,8 @@ function load(json){
     S.soloLevel = clamp(Math.floor(fin(o.soloLevel,1)),1,1e9); S.lastRank = clamp(fin(o.lastRank,11),1,11);
     for(const k of SIDS) S.avgStat[k] = Math.max(8,cap(fin(obj(o.avgStat)[k],b.avgStat[k])));
     S.rivalClk = Math.min(S.rivalClk,90); S.royClk = Math.min(S.royClk,5); S.avgSong = Math.max(20,S.avgSong); S.avgFans = Math.max(5,S.avgFans); S.avgPts = Math.max(50,S.avgPts);
-    S.musicians = o.musicians.map(fixMus).filter(m=>m&&!ids.has(m.id)&&ids.add(m.id)).slice(0,B.maxBand);
+    S.room = clamp(Math.floor(fin(o.room)),0,B.room.length); S.hires = clamp(Math.floor(fin(o.hires)),0,1e4);
+    S.musicians = o.musicians.map(fixMus).filter(m=>m&&!ids.has(m.id)&&ids.add(m.id)).slice(0,maxBand());
     if(!S.musicians.length) S.musicians = starterPool().slice(0,4).map(fixMus);
     let n = 0; for(const m of S.musicians) if(m.active&&++n>B.maxActive) m.active = false;
     if(!n) S.musicians[0].active = true;
@@ -4607,22 +4612,31 @@ function learned(m,gain){
 }
 
 // ---------- the band ----------
+const maxBand = () => B.maxBand+B.room.slice(0,S.room).reduce((a,r)=>a+r.add,0);
+const isOpen = ([ch,lv]) => { const T = S.story; return !T||T.free ? S.level>=lv : T.fin||T.ch>=ch; };
+const opensAt = ([ch,lv]) => !S.story||S.story.free ? `Opens at fan level ${lv}.` : `Opens in chapter ${ch+1} of the story.`;
+const fullWhy = () => S.room<B.room.length ? 'The band is full. Fire someone, or make more room.' : 'The band is full. The stairs are full. Fire someone first.';
+const hirePrice = s => B.price*(40+140*Math.pow(s,B.hirePow))*Math.pow(B.hireUp,S.hires);
+const adPrice = q => Number(cap(hirePrice(avgStrength()*(.73+.14*q))).toPrecision(2));   // what one of the people from this ad is likely to ask for
+// The next lot of places for the band, or null when there are no more to buy
+function roomInfo(){ const r = B.room[S.room]; if(!r) return null; const open = isOpen(r.open), why = !open?opensAt(r.open):S.coins<r.cost?`You need ${LU.fmt(r.cost-S.coins)} more coins.`:''; return {cost:r.cost,add:r.add,open,ok:!why,why}; }
+function buyRoom(){ const r = roomInfo(); if(!r) return no('There is no more room. The stairs have a limit.'); if(!r.ok) return no(r.why); S.coins -= r.cost; S.room++; return {ok:true,max:maxBand()}; }
 const avgStrength = () => { const a = active(); return a.reduce((x,m)=>x+strength(m),0)/Math.max(1,a.length); };
 const adCost = a => Math.max(1,Math.round(cap(B.price*a.cost*Math.pow(Math.max(1,avgStrength()/[1,1.6,2.8][clamp(a.quality,1,3)-1]),1.5))));
-function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), why = S.audition?'An audition is already on.':S.musicians.length>=B.maxBand?'The band is full. The stairs are full. Let someone go first.':S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,ok:!why,why}; }); }
+function adInfo(){ return D().ads.map(a=>{ const cost = adCost(a), limit = Number(newLimit(a.quality).toPrecision(2)), open = isOpen(B.adOpen[clamp(a.quality,1,3)-1]), why = !open?opensAt(B.adOpen[clamp(a.quality,1,3)-1]):S.audition?'An audition is already on.':S.musicians.length>=maxBand()?fullWhy():S.coins<cost?`You need ${LU.fmt(cost-S.coins)} more coins.`:''; return {ad:a,cost,limit,open,price:adPrice(clamp(a.quality,1,3)),ok:!why,why}; }); }
 function audition(id){ const x = adInfo().find(i=>i.ad.id===id); if(!x) return no('That ad does not exist.'); if(!x.ok) return no(x.why); S.coins -= x.cost; S.audition = {ad:id,left:x.ad.time,total:x.ad.time,people:null}; return {ok:true}; }
 const newLimit = q => B.T0*B.limit.base*Math.pow(1+(S.level-1)/B.limit.lv,B.limit.pow)*B.limit.ad[clamp(q,1,3)-1];   // the better known the band, the better the people who turn up
 function fillAudition(){
   const a = by('ads',S.audition.ad), base = avgStrength(), ins = D().instruments.filter(i=>i.id!=='desk'&&i.id!=='console').map(i=>i.id), names = new Set(S.musicians.map(m=>m.name)), ppl = [];
   for(let k=0;k<3;k++){ const f = ins.splice(Math.floor(rnd()*ins.length),1)[0], t = base*(.6+.14*a.quality+.26*rnd()); let m; const lim = Math.max(newLimit(a.quality)*between(.85,1.2),B.T0*t*1.6); for(let j=0;j<9;j++){ m = makeMusician(rnd,B.T0*t,f,lim); if(!names.has(m.name)) break; } names.add(m.name);
-    const s = strength(m); m.price = Math.round(cap(B.price*(40+140*s*s)*between(.85,1.15))); ppl.push(m); }
+    const s = strength(m); m.price = Math.round(cap(hirePrice(s)*between(.85,1.15))); ppl.push(m); }
   S.audition.people = ppl; S.audition.left = 0; emit('audition',{people:ppl});
 }
 function hire(i){
   const a = S.audition, p = a&&a.people&&a.people[i]; if(!p) return no('There is nobody to hire.');
-  if(S.musicians.length>=B.maxBand) return no('The band is full. The stairs are full. Let someone go first.');
+  if(S.musicians.length>=maxBand()) return no(fullWhy());
   if(S.coins<p.price) return no(`You need ${LU.fmt(p.price-S.coins)} more coins.`);
-  S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
+  S.coins -= p.price; const m = {...p}; delete m.price; m.active = active().length<B.maxActive; setSt(m); S.musicians.push(m); S.audition = null; S.hires++; S.stats.hired++; quest('hire',()=>1); questTalent(); return {ok:true,musician:m,active:m.active};
 }
 function passAudition(){ if(!S.audition) return no('There is no audition on.'); if(!S.audition.people) return no('They are still on the stairs. There are a lot of stairs.'); S.audition = null; return {ok:true}; }
 const inSong = m => S.song && ['write','record','mix'].includes(S.song.phase) && JOBS[m.st.kind];
@@ -4738,10 +4752,10 @@ function tick(dt){
 const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,atHome,home:B.home,load,serialize,tick,
   storyInfo,storyPay,scene,nextScene,sceneDone,labelInfo,limitOf:capSum,
   startSong,setWriter,setBand,setMixer,release,scrapSong,bestWriter,bestBand,bestMixer,canSolo,soloStart,soloEnd,
-  jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,
+  jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,roomInfo,buyRoom,get maxBand(){ return maxBand(); },get fullWhy(){ return fullWhy(); },setActive,shop,buy,claim,
   genreInfo,themeInfo,levelProgress,cityInfo,seats:SEATS,B,rivalTop,repeatMul:(g,t)=>1/(1+B.repX*repSum(g,t))};
 // Rival labels only move on while somebody is playing
-for(const n of ['startSong','setWriter','setBand','setMixer','release','soloEnd','jam','rest','drink','train','audition','hire','buy','claim','storyPay','sceneDone']){ const f = E[n]; E[n] = (...a) => { if(S) S.act = S.time; return f(...a); }; }
+for(const n of ['startSong','setWriter','setBand','setMixer','release','soloEnd','jam','rest','drink','train','audition','hire','buyRoom','buy','claim','storyPay','sceneDone']){ const f = E[n]; E[n] = (...a) => { if(S) S.act = S.time; return f(...a); }; }
 })();
 
 </script>
@@ -5127,9 +5141,10 @@ function statRows(m,max){ max = Math.max(max,...LU.STATS.map(s=>Number.isFinite(
 const goodAt = m => { const l = LU.STATS.slice().sort((a,b)=>m.stats[b.id]-m.stats[a.id]).slice(0,2); return l.map((s,i)=>[i?' and ':'',h('b',null,s.name)]); };
 const topStat = list => Math.max(1,...list.flatMap(m=>LU.STATS.map(s=>m.stats[s.id]||0)));
 const place = m => m.st.kind==='rest'?'Resting on the '+((furn(m.st.spot)||{}).name||'sofa').toLowerCase():m.st.kind==='jam'?'Jamming on '+inst(m.st.spot).name.toLowerCase():m.st.kind==='idle'?(m.active?'Hanging out':'On the bench'):JOB[m.st.kind];
-function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Band',icon:item('band',44),cls:'wide',sig:()=>E.state.musicians.map(m=>[m.id,Math.floor(m.energy),m.st.kind,m.active]).join()+!!E.state.audition+!!(E.state.audition&&E.state.audition.people),
-  render(b,f){ const l = E.state.musicians, on = l.filter(m=>m.active), off = l.filter(m=>!m.active), card = m => { const best = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2); return h('button.mcard',{'data-k':'m'+m.id,style:`--fam:${family(m.family).color}`,onclick:()=>U.openMusician(m.id)},bust(m,78),h('b',null,m.name),h('span.pst',null,best.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),atLimit(m)>1&&h('span.lim',null,atLimit(m)+' limits reached'),pips(m),h('small',null,JOB[m.st.kind]==='Free'&&!m.active?'Bench':JOB[m.st.kind])); };
-    put(b,[h('h3',null,'In the room ',h('span.count',null,on.length+' of 6')),h('div.mgrid',null,on.map(card)),h('h3',null,'On the bench ',h('span.count',null,l.length+' of 12 in the band')),off.length?h('div.mgrid',null,off.map(card)):empty('Nobody on the stairs. Hold auditions to find new people.')]);
+function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Band',icon:item('band',44),cls:'wide',sig:()=>E.state.musicians.map(m=>[m.id,Math.floor(m.energy),m.st.kind,m.active]).join()+!!E.state.audition+!!(E.state.audition&&E.state.audition.people)+JSON.stringify(E.roomInfo()&&[E.roomInfo().ok,E.roomInfo().open]),
+  render(b,f){ const l = E.state.musicians, on = l.filter(m=>m.active), off = l.filter(m=>!m.active).sort((a,c)=>family(a.family).name.localeCompare(family(c.family).name)), more = E.roomInfo(), card = m => { const best = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2); return h('button.mcard',{'data-k':'m'+m.id,style:`--fam:${family(m.family).color}`,onclick:()=>U.openMusician(m.id)},bust(m,78),h('b',null,m.name),h('small.mkind',null,family(m.family).name),h('span.pst',null,best.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),atLimit(m)>1&&h('span.lim',null,atLimit(m)+' limits reached'),pips(m),h('small',null,JOB[m.st.kind]==='Free'&&!m.active?'Bench':JOB[m.st.kind])); };
+    put(b,[h('h3',null,'In the room ',h('span.count',null,on.length+' of 6')),h('div.mgrid',null,on.map(card)),h('h3',null,'On the bench ',h('span.count',null,l.length+' of '+E.maxBand+' in the band'),more&&!more.open&&h('small.more',null,'Room for '+more.add+' more: '+more.why.replace('Opens','opens'))),off.length?h('div.mgrid',null,off.map(card)):empty('Nobody on the stairs. Hold auditions to find new people.')]);
+    if(more&&more.open) f.append(btn('Room for '+more.add+' more',{cls:'green',k:'room',after:money('coin',more.cost),why:more.why,fn:()=>{ if(act(ask(E.buyRoom),'buy')){ U.toast('The band can be '+E.maxBand+' people now.','good'); draw(); } }}));
     const a = E.state.audition; f.append(btn(a&&a.people?'Meet the new people':a?'Auditions running':'Hold auditions',{cls:'big white'+(a&&a.people?' pulse':''),k:'aud',icon:ic('plus',22),fn:openAudition})); } }); }
 function restSpot(m){ let r = null; for(const x of (D().furniture||[]).filter(x=>E.state.items[x.id]).sort((a,b)=>b.rest-a.rest)){ r = ask(E.rest,m.id,x.id); if(r&&r.ok) return r; } return r; }
 U.openMusician = mid => { const m0 = mus(mid); if(!m0) return; openPanel({id:'mus',section:'band',title:m0.name,cls:'mus',back:openBand,sig:()=>{ const m = mus(mid); return m?[Math.floor(m.energy*2),m.st.kind,m.active,E.state.drinks,LU.STATS.map(s=>m.stats[s.id])].join():'gone'; },
@@ -5139,7 +5154,7 @@ U.openMusician = mid => { const m0 = mus(mid); if(!m0) return; openPanel({id:'mu
     f.classList.add('acts'); put(f,[btn('Drink',{cls:'mint',icon:item('drink',28),after:h('small',null,'x'+LU.fmt(E.state.drinks)),why:E.state.drinks<1?'The fridge is empty. Win drinks with hits and challenges.':m.energy>=6.900?m.name+' is already full of energy.':'',fn:()=>{ if(act(ask(E.drink,mid),'drink')) draw(); }}),
       rest?btn('Stop',{cls:'white',fn:()=>{ if(act(ask(E.idle,mid))) draw(); }}):btn('Rest',{cls:'white',icon:item('sofa',28),why:busy?m.name+' is busy.':!m.active?m.name+' is on the bench. Bring them in first.':'',fn:()=>{ if(act(restSpot(m),'tap')) draw(); }}),
       btn('Train',{cls:'green',icon:item('train',28),fn:()=>openTrain(mid)}), m.active?btn('Bench',{cls:'white',why:busy?m.name+' is busy.':'',fn:()=>{ if(act(ask(E.setActive,mid,false))) draw(); }}):btn('Bring in',{cls:'white',fn:()=>{ if(act(ask(E.setActive,mid,true))) draw(); }}),
-      btn('Let go',{cls:'red',why:busy?m.name+' is busy.':'',fn:()=>sure(`Let ${m.name} go?`,'They take their mug with them. This is for good.','Let go',()=>{ if(act(ask(E.letGo,mid))) openBand(); },'Stay')})]); } }); };
+      btn('Fire',{cls:'red',why:busy?m.name+' is busy.':'',fn:()=>sure(`Fire ${m.name}?`,'They leave the band and take their mug with them. This is for good.','Fire',()=>{ if(act(ask(E.letGo,mid))) openBand(); },'Stay')})]); } }); };
 let trainee = null;
 function openTrain(mid){ trainee = mid||trainee; if(!mus(trainee)) trainee = id(actives().sort((a,b)=>b.energy-a.energy)[0]); 
   openPanel({id:'train',section:'train',title:'Train',icon:item('train',44),cls:'wide tall',sig:()=>[trainee,peopleSig(),E.state.musicians.length,(ask(E.courseInfo,trainee)||[]).map?.(c=>c.ok).join()].join(),
@@ -5152,10 +5167,10 @@ function openTrain(mid){ trainee = mid||trainee; if(!mus(trainee)) trainee = id(
     tick(){ const m = mus(trainee); if(m&&m.st.kind==='train'&&panel.bar){ panel.bar.style.transform = `scaleX(${1-m.st.left/m.st.total})`; text(panel.tl,secs(m.st.left)); } } }); }
 function openAudition(){ openPanel({id:'aud',section:'band',title:'Auditions',icon:item('band',44),cls:'wide',back:openBand,sig:()=>{ const a = E.state.audition; return [a?a.people?a.people.map(p=>p.id||p.name).join():'run':'none',(ask(E.adInfo)||[]).map?.(x=>x.ok).join(),a&&a.people?a.people.map(p=>E.state.coins>=p.price).join():''].join('|'); },
   render(b,f){ const a = E.state.audition; if(a&&a.people){ const mx = topStat([...E.state.musicians,...a.people]);
-      put(b,[h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=12?'The band is full. The stairs are full. Let someone go first.':E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,wall(p),full(p,86,108,'idle'),kind(p)),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),h('p.quirk.own',null,h('b',null,family(p.family).name),' ',homeText(p)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
+      put(b,[h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=E.maxBand?E.fullWhy:E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,wall(p),full(p,86,108,'idle'),kind(p)),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),h('p.quirk.own',null,h('b',null,family(p.family).name),' ',homeText(p)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
       f.append(purse(),btn('Pass on them',{cls:'white',fn:()=>{ if(act(ask(E.passAudition))) draw(); }})); return; }
     if(a){ put(b,[h('div.waiting',null,item('band',90),h('b',null,'Three hopefuls are on their way up the stairs'),h('span.meter',null,panel.bar = h('i')),h('p.note',null,'You can close this and get on with things. They\'ll knock.'))]); return; }
-    put(b,[purse(),h('p.note',null,'Pay for an ad and three people turn up, one of them on purpose. Better ads bring people with higher limits, and so does a higher fan level.'),h('div.courses',null,ask(E.adInfo).map(x=>{ const k = typeof x.ad==='object'?x.ad:find(D().ads,x.ad); return h('div.course',{class:x.ok?'':'off'},h('div',null,h('b',null,k.name,' ',h('span.stars',{role:'img','aria-label':'Quality '+k.quality+' of 3'},[1,2,3].map(n=>h('i',{class:n<=k.quality?'on':''})))),h('p',null,k.desc),h('span.pst',null,h('span',null,ic('clock',18),k.time+' s'),h('span',null,'Limits add up to about '+LU.fmt(x.limit)))),h('div.buy',null,btn('',{cls:'white',k:'a'+k.id,aria:k.name+', '+LU.fmt(x.cost)+' coins',icon:x.cost?money('coin',x.cost):h('b',null,'Free'),why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.audition,k.id),'buy')) draw(); }}),!x.ok&&h('small.why',null,x.why))); }))]); },
+    put(b,[purse(),h('p.note',null,'Pay for an ad and three people turn up, one of them on purpose. Better ads bring people with higher limits, and so does a higher fan level. Every person you hire makes the next one 16.5% more expensive.'),h('div.courses',null,ask(E.adInfo).map(x=>{ const k = typeof x.ad==='object'?x.ad:find(D().ads,x.ad); return h('div.course',{class:x.ok?'':'off'},h('div',null,h('b',null,k.name,' ',h('span.stars',{role:'img','aria-label':'Quality '+k.quality+' of 3'},[1,2,3].map(n=>h('i',{class:n<=k.quality?'on':''})))),h('p',null,k.desc),h('span.pst',null,h('span',null,ic('clock',18),k.time+' s'),h('span',null,'Limits add up to about '+LU.fmt(x.limit)),h('span',null,'Hiring costs about '+LU.fmt(x.price)))),h('div.buy',null,btn('',{cls:'white',k:'a'+k.id,aria:k.name+', '+LU.fmt(x.cost)+' coins',icon:!x.open?ic('lock',22):x.cost?money('coin',x.cost):h('b',null,'Free'),why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.audition,k.id),'buy')) draw(); }}),!x.ok&&h('small.why',null,x.why))); }))]); },
   tick(){ const a = E.state.audition; if(a&&!a.people&&panel.bar) panel.bar.style.transform = `scaleX(${1-a.left/a.total})`; } }); }
 
 // ---------- challenges, store, charts ----------
@@ -5250,6 +5265,9 @@ U.init = engine => { E = engine; buildHud(); const game = $('game');
   E.on('challenge',e=>{ const c = e.ch||e; const say = () => sfx('challenge'); say(); U.goalDone(D().challengeText(c),'chal'); });
   E.on('audition',()=>{ if(E.state.audition&&E.state.audition.people&&!(panel&&panel.def.id==='aud')) U.toast('Three people are on the stairs with guitars. Look in Band.','good'); });
   E.on('trained',e=>{ const m = mus(e.mus), g = e.gain||{}; if(m) U.toast(m.name.split(' ')[0]+' learned '+Object.entries(g).map(([s,n])=>'+'+LU.fmt(n)+' '+LU.stat(s).name).join(', '),'good'); });
+  // new kinds of audition and more room open as the story, or without one the fan level, goes on
+  const opened = (k,v) => { const n = [...D().ads.filter((a,i)=>i&&E.B.adOpen[a.quality-1][k]===v).map(a=>a.name+' is open in Auditions.'),...E.B.room.filter(r=>r.open[k]===v).map(r=>`You can make room for ${r.add} more people. Look in Band.`)]; if(n.length) pops.push(()=>U.toast(n.join(' '),'good')); };
+  E.on('chapter',e=>{ if(live) opened(0,e.index); }); E.on('levelup',e=>{ const T = E.state.story; if(live&&T&&T.free) opened(1,e.level); });
   E.on('mission',e=>{ const say = () => sfx('challenge'); if(E.state) (U._doneText = U._doneText||{})[e.id] = e.text; say(); U.goalDone(e.text,'story'); });
   E.on('label',e=>{ if(live&&e.lead&&!panel&&!dlg&&!solo&&!U.sceneOn()) U.toast(e.name+' '+e.what+'. Their new songs are stronger now.'); });
   E.on('trend',()=>{ newsSig = ''; const t = E.state.trend; if(live&&t&&t.hot&&t.hot[0]) U.toast(genre(t.hot[0]).name+' is hot right now!'); });
@@ -5341,7 +5359,7 @@ const STOPS = [
   ['room','The room','Pick people up and drop them. The sofa gives them energy back, an instrument gives you inspiration and them practice, and the floor gives nobody anything. Point at or tap an instrument to see its skills.'],
   ['#nav .record','Record','The big red one. Every song starts here.'],
   ['#nav .train','Train','Lessons for the band. They cost coins and a bit of energy, and some of them involve llamas.'],
-  ['#nav .band','Band','See how everybody is doing, choose who is in the room, and hold auditions.'],
+  ['#nav .band','Band','See how everybody is doing, choose who is in the room, hold auditions, and fire people.'],
   ['#nav .chal','Goals','The story, plus three small challenges with prizes. An arrow shows up here when you have finished one.'],
   ['#nav .store','Store','Instruments, gear, sofas, new genres and new topics. This is where the coins go.'],
   ['#hud .menu','Menu','Saves, the radio, how loud I am allowed to be, and a place to complain when something breaks. Escape opens it too.']];
