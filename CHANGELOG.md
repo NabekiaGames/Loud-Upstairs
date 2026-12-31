@@ -2,6 +2,13 @@
 
 What changed in each test build, newest first. The bottom of the game's menu shows which build you have.
 
+## Test build 6 (December 30, 2026)
+
+- Solos show the real instrument. Drummers drum, keyboard players play the keys, DJs scratch, singers sing.
+- Everybody has their own kind of music, and earns 25% more points in it: writing, playing, solos and mixing. A country singer is worth more in a Country song.
+- When you start a band or hold auditions, the wall and a label behind each person show their kind of music.
+- When you pick people for a song, a small tag shows who gets the extra points.
+
 ## Test build 5 (December 29, 2026)
 
 - New look: the whole game is pixel art now. Same room, same rules, and your saved games carry on.

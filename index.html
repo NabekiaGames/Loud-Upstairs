@@ -316,7 +316,7 @@ button.tag{min-height:36px;position:relative}button.tag::after{content:"";positi
 .time{position:relative;flex:1;height:26px;border:4px solid var(--ink);border-radius:12px;background:#33415c;overflow:hidden;box-shadow:0 0 0 2px #f4efdc40}
 .time i{position:absolute;inset:0;background:linear-gradient(#f4efdc66 0 6px,transparent 6px),var(--mustard);transform-origin:0 50%}
 .zr .time i{background-color:#b23a3a}
-.stage{flex:1;min-height:0;width:100%;max-width:560px;display:grid;grid-template-columns:64px 1fr 92px;gap:8px;align-items:stretch}
+.stage{flex:1;min-height:0;width:100%;max-width:760px;display:grid;grid-template-columns:64px 1fr 92px;gap:8px;align-items:stretch}
 .star{grid-area:1/1/2/4;width:100%;height:100%;min-height:0;display:block}.led{grid-area:1/1;z-index:1}.score{grid-area:1/3;z-index:1}
 .led{align-self:center;height:min(100%,380px);display:flex;flex-direction:column;gap:3px;padding:7px;border:5px solid var(--ink);border-radius:18px;background:#1b1b2a;box-shadow:0 0 0 2px #f4efdc40}
 .led i{flex:1;border-radius:4px;opacity:.2;background:var(--l)}.led .b{--l:#4f7ea8}.led .g{--l:#8fae4f}.led .r{--l:#b23a3a}.led .g{opacity:.38}.led .on{opacity:1}
@@ -602,6 +602,18 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 @container (max-height:559px){#game .bubble,#game .toast{font-size:15px}#game .sctext{font-size:20px}#game .coach p{font-size:15px}#game .tourcard p{font-size:15px}#game .dotsay p{font-size:15px}}
 @container (max-width:480px) and (max-height:600px){#game :is(.bubble,.toast){font-size:15px;line-height:1.2}}
 @container (max-width:700px) and (max-height:680px){#game#game.singing .bubble{min-height:0;padding-top:3px!important;padding-bottom:3px!important}}
+/* solo on upright screens: the score sits in the corner, so the player has room beside the meter */
+@container (max-width:700px){.score{align-self:start}}
+/* everybody's own kind of music: wallpaper behind them, a label in front */
+.sp,.cpic{position:relative;overflow:hidden}.sp canvas,.cpic canvas,.poster canvas{position:relative}.paper{position:absolute;inset:0;background-position:50% 0}
+#game .kind{position:absolute;left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);z-index:1;max-width:100%;padding:3px 12px;border-radius:99px;background:var(--ink);color:#f4efdc;font:900 15px/1.15 var(--disp);font-style:normal;white-space:nowrap}
+.home{justify-self:start;align-self:flex-start;padding:1px 8px;border-radius:99px;background:var(--ink);color:#f4efdc!important;font:900 15px/1.35 var(--disp)!important;white-space:nowrap}
+.ownnote{flex:1;font:800 15px/1.2 var(--body);color:#f4efdc}.pline{flex-wrap:wrap}
+#game .starter .kind{top:84px;bottom:auto}
+@container (min-width:701px){.cand .own b{display:none}.cand{gap:7px;padding-bottom:10px}}
+@container (max-width:700px){.cpic .kind{display:none}.ownnote{order:3;flex:1 0 100%}.cpic{align-self:stretch;height:auto;place-items:start center;padding-top:12px}}
+@container (max-width:559px){#game .starter .kind{position:static;grid-area:2/2/3/3;align-self:end;justify-self:center;transform:none;margin-bottom:6px;font-size:15px;padding:2px 8px}#game .starter .pst{align-self:start;padding:3px 0 0}}
+@container (max-width:389px){#game .starter .kind{position:relative;left:auto;top:auto;bottom:auto;justify-self:end;max-width:none;margin-right:3px;font-size:15px;padding:2px 5px}}
 
 /* ===== pixel version: square, flat, one lettering ===== */
 :root{--ink:#1b1b2a;--deep:#1b1b2a;--cream:#f4efdc;--mustard:#ecc94b;--pink:#d98aa6;--disp:"Loud Pixel",monospace;--body:"Loud Pixel",monospace}
@@ -635,7 +647,7 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 .tseg em{font-weight:400;text-shadow:0 2px 0 var(--ink)}#game .gcard,#game .tcard{background:var(--c)!important}#game .tcard{background:#f4efdc!important}#game .gcard.shut,#game .tcard.shut{background:#1b1b2a80!important}
 @container (max-width:700px){#hud .chip b{font-size:15px}.nb span{font-size:15px!important}.nb{padding:0 1px 7px!important}#game .logo{font-size:min(15cqw,12cqh)}}
 @container (max-width:400px){.nb span{letter-spacing:-.5px}}
-.cpic{height:112px}
+@container (min-width:701px){.cpic{height:112px}.cand .cinfo{gap:3px}.cand .quirk{line-height:1.15}}
 .quest canvas,#hud .quest canvas{margin:0}
 
 /* phones: lift the pictures so the words under them can be read */
@@ -647,6 +659,8 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 #game :is(.bubble,.toast,.sctext,.coach p,.tourcard p,.dotsay p){font-size:20px;line-height:1.25}
 @container (max-width:480px) and (max-height:600px){#game#game :is(.bubble,.toast){font-size:15px;line-height:1.2}}
 @container (min-width:701px) and (min-height:560px){.nb canvas{top:-22px}}
+/* genre wallpaper: one square of the sign is two pixels */
+.paper{background-size:72px 72px;image-rendering:pixelated}#game :is(.kind,.home){border-radius:0}
 
 </style></head><body>
 <div id="game">
@@ -670,7 +684,7 @@ h3 .have{margin-left:9px;padding:2px 9px;border-radius:9px;background:var(--ink)
 // Things to change before sharing the game. No other code here.
 globalThis.LU = globalThis.LU||{};
 LU.config = {
-  build:5,   // goes up by one with every release; version.txt and the change log use the same number
+  build:6,   // goes up by one with every release; version.txt and the change log use the same number
   // Private bug inbox. The downloaded game can send to it. The web page may not, so there players copy the report instead.
   inbox:'https://loud-upstairs-bugs.nabekiagames.workers.dev/'
 };
@@ -1301,6 +1315,7 @@ const tips = [
   'Hot genres bring in more fans. Check what is hot before you start, then deny that you checked.',
   'Low energy means fewer points. A nap is a production technique.',
   'A drink fills up one musician right away. Earn them from top 10 songs, new levels and challenges.',
+  'Everybody has their own kind of music. Country singers earn more points in Country songs, rockers in Rock songs, and so on.',
   'Your writer sets the Lyrics and Creativity. Pick someone who argues with crosswords.',
   'Your mixer adds Polish at the end. Somebody who irons their socks can save a messy song.',
   'Better instruments give more points. Upgrade the ones you use the most.',
@@ -2654,6 +2669,20 @@ LU.pxIcons.ui = (n,size=20) => span('ic',snap(size*.92),svg(P[n]||P.check));
 LU.pxIcons.face = (tier,size,label) => { const u = tier==null, f = u?C.A:[C.r,C.c,C.l,C.y][tier], ring = 'M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1h-6v-1h-2v-1h-1v-2h-1v-6h1v-2h1v-1h2z', fill = 'M4 1h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1v-6h1v-2h2z'; return span('face',Math.round(size/14)*14||14,svg(FACE[u?4:tier],2,`<path d="${ring}" fill="${C.k}"/><path d="${fill}" fill="${f}"/>`),label); };
 LU.pxIcons.snap = (size,d) => 16*Math.max(1,Math.round(size*d/16+.12))/d;
 })();
+// the sign of each kind of music, printed as wallpaper behind the people who play it
+(function(){
+const LU = globalThis.LU, {C,cv,near,dk} = LU.px, SIGN = {
+ rock:'......xxx.. .....xxx... ....xxx.... ...xxx..... ..xxx...... .xxxxxxxx.. xxxxxxxx... ....xxx.... ...xxx..... ..xxx...... .xx........ x..........',
+ metal:'..xxxxxxx.. .xxxxxxxxx. xxxxxxxxxxx xxxxxxxxxxx xx...x...xx xx...x...xx xx...x...xx xxxxx.xxxxx .xxxx.xxxx. ..xxxxxxx.. ..x.x.x.x.. ..x.x.x.x..',
+ punk:'xx.......xx xxx.....xxx .xxx...xxx. ..xxx.xxx.. ...xxxxx... ....xxx.... ...xxxxx... ..xxx.xxx.. .xxx...xxx. xxx.....xxx xx.......xx ...........',
+ pop:'..xx...xx.. .xxxx.xxxx. xxxxxxxxxxx xx.xxxxxxxx x.xxxxxxxxx xxxxxxxxxxx .xxxxxxxxx. ..xxxxxxx.. ...xxxxx... ....xxx.... .....x..... ...........',
+ electronic:'......xx... ......xx... ...xx.xx... ...xx.xx... ...xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx ...........',
+ urban:'...xxxxx... .xxxxxxxxx. .xxxxxxx.x. xxxx...xx.x xxx.....xxx xxx..x..xxx xxx.....xxx x.xx...xxxx .x.xxxxxxx. .xxxxxxxxx. ...xxxxx... ...........',
+ country:'....x.x.... ...xxxxx... ...xxxxx... ...xxxxx... ...xxxxx... ........... x..xxxxx..x xx.xxxxx.xx xxxxxxxxxxx .xxxxxxxxx. ...xxxxx... ...........',
+ world:'.....x..... .x...x...x. ..x.....x.. ....xxx.... ...xxxxx... xx.xxxxx.xx ...xxxxx... ....xxx.... ..x.....x.. .x...x...x. .....x..... ...........',
+ jazz:'...xxxxxxxx ...xxxxxxxx ...xx....xx ...xx....xx ...xx....xx ...xx....xx ...xx....xx .xxxx..xxxx xxxxx.xxxxx xxxxx.xxxxx .xxx...xxx. ...........'};
+LU.pxIcons.paper = (id,color) => { const c = cv(36,36), g = c.getContext('2d'), k = near(color), d = dk(k); g.fillStyle = C[d===k?'k':d]; const print = (x,y) => (SIGN[id]||SIGN.pop).split(' ').forEach((r,j)=>{ for(let i=0;i<r.length;i++) if(r[i]==='x') g.fillRect(x+i,y+j,1,1); }); print(3,3); print(21,21); return `url(${c.toDataURL()})`; };
+})();
 
 </script>
 <script>
@@ -2734,11 +2763,33 @@ const POSES = { // hands and elbows from the middle of the shoulders, feet offse
  game:f=>({lh:[-5,10],rh:[6+(f%2),10],bob:f%2}), train:f=>({lh:f%4<2?[-10,-10]:[-10,2],rh:f%4<2?[10,-10]:[10,2],bar:1,bob:0}), cheer:f=>({lh:[-11,-14-(f%2)*2],rh:[11,-14-(f%2)*2],mood:'joy',bob:f%2?-3:0}), drag:f=>({lh:[-10,-13],rh:[10,-13],lf:[f%2?-2:0,2],rf:[f%2?0:2,2],mood:'joy',bob:0}), solo:f=>({lh:[-5,10+(f%2)*3],rh:[12,2+(f%4<2?0:3)],mood:f%8<5?'joy':'rest',lf:[-2,0],rf:[2,0],bob:f%2})
 };
 const ALIAS = {mix:'mix',write:'write'};
+// the solo screen has no room around the player, so there everybody brings the instrument along. Same measures as POSES
+const SOLO = {
+ drums:f=>{ const a = f%4<2, roll = f%12>8; return {lh:a?[-15,-7]:[-10,7],rh:a?[10,7]:[15,-8],sticks:1,mood:roll?'rest':'joy',bob:f%2,hit:a?1:-1}; },
+ keys:f=>{ const up = f%12>8; return {lh:[-8+[0,3,-3,1][f%4],10+(f%2)],rh:up?[14,-12-(f%2)*2]:[9+[3,-2,1,-3][f%4],11-(f%2)],mood:up?'joy':f%8<5?'joy':'rest',bob:f%2}; },
+ decks:f=>{ const up = f%12>7; return {lh:up?[-12,-13-(f%2)*2]:[-9,-9],rh:[11+[0,3,1,-2][f%4],11],mood:'joy',bob:f%2,spin:f}; },
+ horn:f=>({mood:f%8<5?'rest':'joy',lift:f%8<5?-2:0,lh:[5,4],rh:[9,2],lf:[-2,0],rf:[2,0],bob:f%2}),
+ vocals:f=>({lh:[-3,3],rh:f%8<4?[14,-13-(f%2)*2]:[14,-5-(f%2)*2],mic:1,sing:f%4!==3,mood:f%8<5?'joy':'rest',lf:[-2,0],rf:[2,0],bob:f%2}),
+ backing:f=>({lh:[-3,3],rh:f%4<2?[13,4]:[15,-4],mic:1,sing:f%4!==1,mood:'joy',lf:[f%4<2?-2:0,0],rf:[f%4<2?0:2,0],bob:f%2})
+};
+// drawn from the collar down to the floor (fl), in front of the body and behind the hands
+const GEAR = {
+ drums(g,fl,P){ const cym = (x,y,s)=>{ edged(g,60,60,30,20,q=>{ R(q,x,y+2,1,fl-y-3,'a'); R(q,x-2,fl-2,5,1,'a'); L(q,x-6,y-s,x+6,y+s,'y',2); R(q,x-1,y-1,3,1,'o'); }); };
+  cym(-20,-3,P.hit>0?1:0); cym(20,-5,P.hit<0?-1:0);
+  edged(g,70,50,35,5,q=>{ const drum = (x,y,w,h)=>{ R(q,x,y+1,w,h,'r'); R(q,x+w-2,y+2,2,h-1,'m'); R(q,x+1,y,w-2,1,'w'); R(q,x,y+1,w,1,'A'); R(q,x,y+h,w,1,'A'); };
+   R(q,-22,fl-9,1,9,'a'); R(q,-14,fl-9,1,9,'a'); drum(-23,fl-15,11,6); R(q,13,fl-4,1,4,'a'); R(q,21,fl-4,1,4,'a'); drum(12,fl-15,11,12); });
+  edged(g,70,50,35,5,q=>{ const c = fl-9; for(let y=-9;y<9;y++){ const w = Math.round(Math.sqrt(81-(y+.5)*(y+.5))); R(q,-w,c+y,w*2,1,'w'); } for(let y=-7;y<7;y++){ const w = Math.round(Math.sqrt(49-(y+.5)*(y+.5))); R(q,-w,c+y,w*2,1,'o'); } R(q,-2,c-4,2,7,'k'); R(q,-2,c-4,5,2,'k'); R(q,-4,c+1,4,3,'k'); });
+  edged(g,70,50,35,5,q=>{ for(const x of [-12,1]){ R(q,x,fl-25,11,7,'r'); R(q,x+9,fl-24,2,6,'m'); R(q,x,fl-25,11,1,'A'); R(q,x+1,fl-26,9,1,'w'); R(q,x,fl-19,11,1,'A'); } }); },
+ keys(g,fl){ edged(g,70,50,35,5,q=>{ L(q,-13,18,12,fl-1,'a',2); L(q,12,18,-13,fl-1,'a',2); R(q,-16,fl-2,6,2,'n'); R(q,10,fl-2,6,2,'n'); });
+  edged(g,70,50,35,5,q=>{ R(q,-21,11,42,9,'v'); R(q,-21,17,42,3,'n'); R(q,-19,11,38,5,'w'); for(let x=-17;x<19;x+=3) R(q,x,14,1,2,'A'); for(let i=0;i<12;i++) if(i%7!==2&&i%7!==6) R(q,-18+i*3,11,2,3,'k'); R(q,-18,18,2,1,'r'); R(q,-15,18,2,1,'y'); R(q,12,18,6,1,'l'); }); },
+ decks(g,fl,P){ edged(g,70,50,35,5,q=>{ R(q,-22,19,44,fl-19,'d'); R(q,-22,19,44,1,'t'); R(q,-19,22,38,fl-25,'n'); for(let i=0;i<6;i++){ const h = 1+(P.spin*(i+2)+i*3)%5; R(q,-17+i*6,fl-4-h,4,h,i>4?'r':i>2?'y':'l'); } });
+  edged(g,70,50,35,5,q=>{ R(q,-23,11,46,8,'A'); R(q,-23,17,46,2,'a'); for(const x of [-13,13]){ R(q,x-7,12,14,5,'k'); R(q,x-8,13,16,3,'k'); R(q,x-2,13,4,3,x<0?'o':'p'); const s = P.spin%4; R(q,x+[-6,-1,5,0][s],[14,12,14,16][s],2,1,'A'); } R(q,-3,12,6,6,'n'); R(q,-2,13,1,2,'l'); R(q,0,14,1,2,'y'); R(q,2,13,1,2,'r'); }); }
+};
 function guitar(q,l,bass,x,y,f){ const c = near(l.top.c), pick = 'oryblgpv'[l.id%8], b = pick===c?(c==='y'?'r':'y'):pick, d = dk(b), up = bass?0:0; // body at x,y, neck up and to the right
   edged(q,64,50,20,30,g=>{ const n = bass?21:17; L(g,4,-2,n,-10-(bass?1:0),'d',2); L(g,4,-1,n,-9,'t',1); R(g,n,-13-(bass?1:0),5,4,bass?b:'w'); R(g,n+1,-14,1,1,'A'); R(g,n+3,-14,1,1,'A'); const s = l.id%4; R(g,-6,-4,11,9,b); R(g,-7,-3,13,7,b); if(s===0){ g.clearRect(-1,-4,3,2); } if(s===1){ R(g,3,-6,4,3,b); R(g,-6,-6,3,3,b); } if(s===2){ R(g,-9,-6,5,4,b); R(g,-9,3,5,4,b); g.clearRect(-9,-1,2,3); } R(g,-6,4,11,1,d); R(g,3,1,3,4,d); R(g,-4,-1,6,4,'w'); R(g,-3,0,1,2,'k'); R(g,0,0,1,2,'k'); R(g,-6,-3,3,1,lt(b)); }); }
 function horn(q,f){ edged(q,50,40,10,20,g=>{ L(g,0,0,14,3,'y',2); R(g,13,-1,3,8,'y'); R(g,16,-3,3,12,'y'); R(g,17,-2,1,10,'o'); R(g,4,3,8,4,'y'); g.clearRect(6,4,4,2); R(g,5,-1-(f%2),1,2,'A'); R(g,8,0-(f%3===1),1,2,'A'); R(g,11,1,1,2,'A'); R(g,0,0,1,2,'A'); }); }
 function paint(g,l,pose,f,dir,o={}){ // feet at 0,0
-  l = good(l); const {sk} = headOf(l), sd = dk(sk), P = (POSES[pose]||POSES.idle)(f), W = {'0.9':12,'1':14,'1.1':16,'1.12':16,'1.2':16}[String(l.bw)]||14, legH = 13+(l.lg||0), sit = P.sit||0, top = TOP[l.top.s]||TOP.tee, ca = near(l.top.c), cb0 = near(l.top.c2), cb = cb0===ca?lt(ca):cb0, bob = P.bob||0;
+  l = good(l); const {sk} = headOf(l), sd = dk(sk), P = (pose==='solo'&&SOLO[o.instrument]||POSES[pose]||POSES.idle)(f), W = {'0.9':12,'1':14,'1.1':16,'1.12':16,'1.2':16}[String(l.bw)]||14, legH = 13+(l.lg||0), sit = P.sit||0, top = TOP[l.top.s]||TOP.tee, ca = near(l.top.c), cb0 = near(l.top.c2), cb = cb0===ca?lt(ca):cb0, bob = P.bob||0;
   const hip = sit===2?-7:sit===3?-2:sit===1?-10:-3-legH, sh = hip-15+(bob>0&&!sit?0:0), body = bob<0?bob:0, sy = sh+(bob>0?1:0)+body, hx = -7, hy = sy-13+(P.head||0)-(bob>0&&!sit?0:0), low = near(l.legs.c), lc2 = near(l.legs.c2), ls = l.legs.s, shoe = near(l.shoes.c), sc = shoe===low?lt(shoe):shoe, inst = o.instrument;
   const mood = P.mood||o.mood||'happy', H = drawHead.bind(null); let headFront;
   g.save(); g.translate(hx,hy); headFront = drawHead(g,l,0,0,{dir,mood,shut:o.blink,sing:P.sing}).front; g.restore();
@@ -2748,18 +2799,19 @@ function paint(g,l,pose,f,dir,o={}){ // feet at 0,0
   const sleeve = top[0], sl = top[2]==='c2'?cb:top[2]==='w'?'w':ca, glove = l.gloves?near(l.gloves):sk;
   const arm = (side,h) => { const sx = side*(W/2-1), ex = side*(W/2+3)+(Math.abs(h[0])>11?side:0), hxx = h[0], up = h[1]<0, ey = up?2:7, SX = sx-1, col = sleeve?sl:sk; edged(g,60,60,30,34+0,q=>{ q.translate(0,0); const y0 = 1; const seg = (a,b,c,d,k)=>L(q,a,b,c,d,k,3); seg(SX,y0,ex-1,ey,col); const k2 = sleeve===2||sleeve===3?sl:sk; seg(ex-1,ey,hxx-1,h[1],k2); if(sleeve===1){ seg(SX,y0,Math.round((SX+ex-1)/2),Math.round((y0+ey)/2),sl); } if(top[2]==='stripe') L(q,SX+(side<0?0:2),y0,ex-1+(side<0?0:2),ey,cb,1); if(side>0&&k2!==sk) R(q,ex+1,ey,1,3,dk(k2)); R(q,hxx-2,h[1]-1,4,4,glove); }); };
   const at = fn => { g.save(); g.translate(0,sy); fn(); g.restore(); };
-  const inHand = /^(play|solo)$/.test(pose), gt = inHand&&/guitar|bass/.test(inst||'guitar'), hn = inHand&&inst==='horn', soloOther = pose==='solo'&&inst&&!/guitar|bass|horn/.test(inst);
+  const inHand = /^(play|solo)$/.test(pose), gt = inHand&&/guitar|bass/.test(inst||'guitar'), hn = inHand&&inst==='horn', gear = pose==='solo'&&GEAR[inst];
   if(!gt&&!hn) at(()=>{ if(P.lh[1]<0) arm(-1,P.lh); if(P.rh[1]<0) arm(1,P.rh); });
   // torso
   at(()=>edged(g,50,50,25,12,q=>{ q.save(); q.translate(-W/2,0); R(q,W/2-3,-2,6,3,sd); R(q,1,0,W-2,1,ca); R(q,0,1,W,14,ca); if(sleeve===3){ R(q,-3,3,W+6,12,ca); R(q,-2,1,W+4,2,ca); } R(q,W-2,2,2,13,dk(ca)); const real = q.fillRect.bind(q), sub = k=>k==='skin'?sk:k; if(top[1]){ const w = {skin:sk}; const old = C.skin; C.skin = C[sk]; top[1](q,W,ca,cb); if(old===undefined) delete C.skin; else C.skin = old; } if(PLAIN.test(l.top.s)&&l.top.s!=='sweater'){ const p = Object.values(PRINT)[(l.id>>3)%6].split('\n'); p.forEach((r,j)=>{ for(let i=0;i<3;i++) if(r[i]==='#') R(q,W/2-3+i*2,5+j*2,2,2,cb); }); }
     if(!/dress|tunic|poncho|dotapron|overalls/.test(l.top.s)&&sit!==3) R(q,1,14,W-2,1,'k'); const nk = l.neck; if(nk){ const c = near(nk.c), m = W/2; if(nk.s==='tie'){ R(q,m-1,1,2,8,c); R(q,m-2,6,4,2,c); } else if(nk.s==='bowtie'){ R(q,m-4,0,3,3,c); R(q,m+1,0,3,3,c); R(q,m-1,1,2,1,dk(c)); } else if(nk.s==='scarf'||nk.s==='boa'){ R(q,m-5,-1,10,3,c); R(q,m+1,2,3,7,c); R(q,m-5,1,10,1,dk(c)); } else if(nk.s==='bandana'){ R(q,m-4,0,8,2,c); R(q,m-2,2,4,2,c); R(q,m-1,4,2,1,c); } else if(nk.s==='choker') R(q,m-3,-1,6,1,c); else { R(q,m-4,1,1,2,'y'); R(q,m+3,1,1,2,'y'); R(q,m-3,3,1,1,'y'); R(q,m+2,3,1,1,'y'); R(q,m-2,4,4,1,nk.s==='beads'?c:'y'); } } q.restore(); }));
   // head over the collar
   g.save(); g.translate(hx,hy); edged(g,60,60,22,22,headFront); g.restore();
+  if(gear){ g.save(); g.translate(0,sh); gear(g,-sh,P); g.restore(); } /* stays put while the player bounces */
   at(()=>{ if(gt){ arm(1,P.rh); guitar(g,l,inst==='bass',-3,12,f); g.save(); g.translate(-3,12); g.restore(); }
-    else if(hn){ arm(1,[9,2]); arm(-1,[5,4]); g.save(); g.translate(2,-3); horn(g,f); g.restore(); }
+    else if(hn){ arm(1,[9,2+(P.lift||0)]); arm(-1,[5,4+(P.lift||0)]); g.save(); g.translate(2,-3+(P.lift||0)); horn(g,f); g.restore(); }
     else { if(P.lh[1]>=0) arm(-1,P.lh); if(P.rh[1]>=0) arm(1,P.rh); }
     if(P.sticks){ L(g,P.lh[0]-1,P.lh[1],P.lh[0]-1+(P.lh[1]<0?4:-6),P.lh[1]-(P.lh[1]<0?9:-2),'t'); L(g,P.rh[0]+1,P.rh[1],P.rh[0]+(P.rh[1]<0?-3:7),P.rh[1]-(P.rh[1]<0?9:-2),'t'); }
-    if(P.mic||(soloOther&&/vocals|backing/.test(inst))) edged(g,20,20,10,10,q=>{ R(q,-3,-2,3,3,'a'); R(q,-3,-2,1,1,'w'); R(q,-1,1,2,3,'n'); });
+    if(P.mic) edged(g,20,20,10,10,q=>{ R(q,-3,-2,3,3,'a'); R(q,-3,-2,1,1,'w'); R(q,-1,1,2,3,'n'); });
     if(P.pen) L(g,P.rh[0],P.rh[1],P.rh[0]+3,P.rh[1]-5,'y'); if(P.bar){ const y = P.lh[1]; edged(g,60,20,30,10+0,q=>{ q.translate(0,0); R(q,-20,y+1>9?1:0,0,0,'a'); }); R(g,-19,y,38,2,'A'); R(g,-22,y-4,3,10,'n'); R(g,-19,y-3,2,8,'r'); R(g,19,y-4,3,10,'n'); R(g,17,y-3,2,8,'r'); } });
   if(gt) at(()=>{ g.save(); arm(-1,[P.lh[0]+0,P.lh[1]]); edged(g,20,20,10,10,q=>{}); R(g,P.rh[0]-1,P.rh[1]-1,4,4,'k'); R(g,P.rh[0],P.rh[1],3,2,glove); g.restore(); });
   if(o.blinkSweat) R(g,10,hy+4,2,3,'c');
@@ -4012,6 +4064,7 @@ const SIDS = LU.STATS.map(s=>s.id);
 const B = {
   bars:7, idle:.1, writeT:10, recT:20, mixT:8, jamT:3.5, jamInsp:5, jamUp:1,   // each round of jamming: seconds, inspiration, and points in every skill the instrument uses
   soloCost:30,
+  home:1.25,   // more points in songs of a musician's own kind of music: writing, playing, solos and mixing
   gapW:.8, gapP:1.45, gapM:.65,          // seconds between points
   pop:.2, gold:.05, goldX:3,             // size of one point pop per stat point
   slot:[1.15,1.1,1.05,1,.85,.75],        // how much each slot of a genre matters
@@ -4065,7 +4118,8 @@ const lvlOf = m => Math.max(1,1+Math.floor((Math.sqrt(strength(m))-1)*12));
 const quirk = m => { const q = by('quirks',m.quirk); return q&&q.effect||{}; };
 const qmul = (m,key) => { const e = quirk(m), v = typeof e[key]==='number' ? e[key] : e[key] ? e.mul : 1; return v>0 ? v : 1; };   // {rest:1.4} or {stat:'lyr',mul:1.15}
 const statMul = (m,s) => quirk(m).stat===s ? qmul(m,'stat') : 1;
-const famMul = (m,g) => { const G = genre(g); return G && quirk(m).family===G.family ? qmul(m,'family') : 1; };
+const atHome = (m,g) => { const G = genre(g); return !!(G&&m&&m.family===G.family); };   // the genre is their own kind of music
+const famMul = (m,g) => { const G = genre(g); return (atHome(m,g)?B.home:1)*(G && quirk(m).family===G.family ? qmul(m,'family') : 1); };
 const useOf = (m,bars) => bars*qmul(m,'energyUse');
 const free = m => m.active && !JOBS[m.st.kind] && m.st.kind!=='train';
 const able = (m,bars=1) => free(m) && m.energy>=bars-1e-9;
@@ -4681,7 +4735,7 @@ function tick(dt){
   while(dt>1e-9&&!E.paused){ const d = Math.min(h,dt); step(d); dt -= d; }
 }
 
-const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,load,serialize,tick,
+const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,atHome,home:B.home,load,serialize,tick,
   storyInfo,storyPay,scene,nextScene,sceneDone,labelInfo,limitOf:capSum,
   startSong,setWriter,setBand,setMixer,release,scrapSong,bestWriter,bestBand,bestMixer,canSolo,soloStart,soloEnd,
   jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,
@@ -4754,6 +4808,14 @@ const find = (list,x) => (list||[]).find(o=>o.id===id(x));
 const genre = x => find(D().genres,x)||{id:id(x),name:String(id(x)),slots:[]}, theme = x => find(D().themes,x)||{id:id(x),name:String(id(x))};
 const inst = x => find(D().instruments,x)||{id:id(x),name:String(id(x)),stats:[]}, furn = x => find(D().furniture,x);
 const family = x => find(D().families,x)||{name:'',color:'#b9a7c9'}, quirk = x => typeof x==='object'&&x ? x : find(D().quirks,x);
+// Everybody comes from one kind of music. Its sign is the wallpaper behind them, its name is on a label, and it earns extra points
+const SIGN = {rock:'M14 1 4 14h6l-2 9 12-14h-7z',metal:'M12 2C6 2 3 6 3 10c0 3 1 5 3 6v5h3v-3h2v3h2v-3h2v3h3v-5c2-1 3-3 3-6 0-4-3-8-9-8zM6 9h4v4H6zM14 9h4v4h-4z',punk:'M3 6 6 3l6 6 6-6 3 3-6 6 6 6-3 3-6-6-6 6-3-3 6-6z',pop:'M12 21C5 15 2 12 2 8c0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 4-3 7-10 13z',
+  electronic:'M2 12h4v9H2zM7 5h4v16H7zM12 9h4v12h-4zM17 2h4v19h-4z',urban:'M12 2a10 10 0 1 0 .01 0zM12 8a4 4 0 1 1-.01 0zM12 11a1 1 0 1 0 .01 0z',country:'M1 15c3 5 19 5 22 0l-1-2c-1 1-3 2-5 1L16 6c-1-2-3-1-4 0-1-1-3-2-4 0l-1 8c-2 1-4 0-5-1z',
+  world:'M12 7a5 5 0 1 0 .01 0zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4 5l1-1 3 3-1 1zM16 17l1-1 3 3-1 1zM19 4l1 1-3 3-1-1zM7 16l1 1-3 3-1-1z',jazz:'M8 3l13-2v15a4 3 0 1 1-3-3V6l-7 1v12a4 3 0 1 1-3-3z'};
+const papers = {}, paper = id => papers[id] = papers[id]||(LU.pxIcons&&LU.pxIcons.paper?LU.pxIcons.paper(id,family(id).color):`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><g fill="#2a1433" fill-opacity=".3" fill-rule="evenodd"><path transform="translate(5 5) scale(1.1)" d="${SIGN[id]||SIGN.pop}"/><path transform="translate(41 41) scale(1.1)" d="${SIGN[id]||SIGN.pop}"/></g></svg>`)}")`);
+const wall = m => h('span.paper',{'aria-hidden':'true',style:`background-image:${paper(m.family)}`}), kind = m => h('em.kind',null,family(m.family).name);
+const more = () => Math.round((E.home-1)*100)+'%', homeText = m => { const l = D().genres.filter(g=>g.family===m.family).map(g=>g.name); return more()+' more points in '+(l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||'')+' songs.'; };
+const homeTag = (m,g) => E.atHome(m,g)&&h('small.home',{title:homeText(m)},'+'+more()+' '+family(m.family).name);
 const mus = x => find(E.state.musicians,x), secs = t => Math.max(0,Math.ceil(t))+' s';
 const known = (g,t) => (E.state.known||{})[id(g)+'|'+id(t)];
 const FACES = ['Bad fit','Okay','Good match','Perfect match'];
@@ -4956,14 +5018,14 @@ const drinkBtn = m => E.state.drinks>0 ? btn('Drink',{cls:'small mint',k:'dr'+m.
 // Which skills a job uses, in words, so the player can compare the numbers and decide.
 const uses = (what,stats) => { const l = [...new Set(stats)]; return h('h3.uses',null,h('span',null,what+' uses '),l.map((s,i)=>[i?h('span',null,' and '):null,h('span.sk',null,stat(s,24),LU.stat(s).name)])); };
 // One list used for both the writer and the mixer. Always in the same order, so nobody is pushed forward.
-function people(b,stats,sel,choose){
+function people(b,stats,sel,choose,g){
   b.append(h('div.people',null,actives().map(m=>{ const why = whyNot(m); return h('div.pwrap',null,h('button.person',{class:(m.id===sel?'on ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':m.id===sel?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } choose(m.id); draw(); }},
-    bust(m,66),h('span.pinfo',null,h('b',null,m.name),h('span.pst',null,[...new Set(stats)].map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,why.replace(m.name+' is ','').replace(/^./,c=>c.toUpperCase())):pips(m))),m.energy<1&&drinkBtn(m)); }))); }
+    bust(m,66),h('span.pinfo',null,h('b',null,m.name),homeTag(m,g),h('span.pst',null,[...new Set(stats)].map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),why?h('small.why',null,why.replace(m.name+' is ','').replace(/^./,c=>c.toUpperCase())):pips(m))),m.energy<1&&drinkBtn(m)); }))); }
 const pickOne = () => actives().some(m=>!whyNot(m)) ? 'Tap a person first.' : 'Everyone is too tired or busy. Even the plants. Let them rest first.';
 const peopleSig = () => actives().map(m=>[m.id,Math.floor(m.energy),m.st.kind]).join()+E.state.drinks;
 function openWriter(g,t){ let sel = null; const has = !!E.state.song;
   openPanel({id:'writer',section:'record',title:'Who writes it?',icon:item('desk',44),back:has?null:openPick,wait:has,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(2)||strip('writer','Compare the two numbers next to each person. Who gets the pencil?'),uses('Writing',['lyr','cre'])]); people(b,['lyr','cre'],sel,x=>sel = x);
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(2)||strip('writer','Compare the two numbers next to each person. Who gets the pencil?'),uses('Writing',['lyr','cre'])]); people(b,['lyr','cre'],sel,x=>sel = x,E.state.song?E.state.song.genre:g);
       f.append(btn('Start writing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(!E.state.song&&!act(ask(E.startSong,g,t))) return; if(!act(ask(E.setWriter,sel),'phase')){ slow(); return; } learn('pick'); learn('writer'); closePanel(true); }})); } }); }
 function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.genre); let band = {};
   const owned = i => !E.state.items||E.state.items[i]>0; let slot = G.slots.find(owned)||G.slots[0];
@@ -4977,11 +5039,11 @@ function openLineup(){ const g = E.state.song; if(!g) return; const G = genre(g.
             h('span.stop',null,item(i,34),h('b',null,I2.name)),m?bust(m,46):h('span.hole',null,ok?ic('plus',22):ic('lock',20)),h('span.sneed',null,I2.stats.map(s=>stat(s,24)),m&&h('b',null,LU.fmt(v(m,i)))),h('small',null,m?m.name.split(' ')[0]:ok?'Empty':'Not owned')); })),
         h('div.lwho',{style:`--at:${G.slots.indexOf(slot)}`},h('h3.lstep',null,h('i',null,'2'),h('span',null,mus(band[slot])?mus(band[slot]).name.split(' ')[0]+' is on '+inst(slot).name.toLowerCase():'Who is on '+inst(slot).name.toLowerCase()+'?'),h('small.lneed',null,'It uses ',need.map((s,i)=>[i?h('span',null,' and '):null,h('span.sk',null,stat(s,24),LU.stat(s).name)])),mus(band[slot])&&btn('Take off',{cls:'small white',k:'off',fn:()=>{ delete band[slot]; draw(); }})),
         h('div.tray',{'data-scroll':'tray'},actives().map(m=>{ const why = whyNot(m), at = Object.keys(band).find(k=>band[k]===m.id); return h('div.pwrap',null,h('button.tp',{class:(at===slot?'on ':at?'placed ':'')+(why?'off':''),'data-k':'p'+m.id,'aria-pressed':at===slot?'true':'false',onclick:()=>{ if(why){ sfx('error'); return U.toast(why,'bad'); } if(!owned(slot)) return; if(at===slot) delete band[slot]; else { const was = band[slot]; if(at){ if(was) band[at] = was; else delete band[at]; } band[slot] = m.id; if(!was) slot = G.slots.find(i=>owned(i)&&!band[i]&&actives().some(x=>!whyNot(x)&&!Object.values(band).includes(x.id)))||slot; } draw(); }},
-          bust(m,54),h('span.tpc',null,h('span.tpr',null,h('b',null,m.name.split(' ')[0]),why?h('small.job.no',null,m.energy<1?'No energy':JOB[m.st.kind]):at===slot?h('small.job.here',null,'On this'):at?h('small.job',null,item(at,20),'On '+inst(at).name.toLowerCase()):h('small.job.free',null,'Free')),h('span.tpr',null,h('span.pst',null,need.map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),pips(m)))),m.energy<1&&drinkBtn(m)); })))]);
+          bust(m,54),h('span.tpc',null,h('span.tpr',null,h('b',null,m.name.split(' ')[0]),why?h('small.job.no',null,m.energy<1?'No energy':JOB[m.st.kind]):at===slot?h('small.job.here',null,'On this'):at?h('small.job',null,item(at,20),'On '+inst(at).name.toLowerCase()):h('small.job.free',null,'Free')),h('span.tpr',null,h('span.pst',null,need.map(s=>h('span',null,stat(s,24),LU.fmt(m.stats[s]||0)))),pips(m)),homeTag(m,g.genre))),m.energy<1&&drinkBtn(m)); })))]);
       const n = Object.values(band).filter(Boolean).length, last = usual(), nl = Object.keys(last).length; if(nl&&Object.keys(last).some(i=>band[i]!==last[i])) f.append(btn('Same as last time',{cls:'white',k:'last',fn:()=>{ band = {...last}; slot = G.slots.find(i=>owned(i)&&!band[i])||G.slots[0]; draw(); }})); f.append(btn(n?'Record!':'Pick a player',{cls:'big white',k:'go',icon:n?item('record',34):null,why:n?'':'Somebody has to play something.',fn:()=>{ if(act(ask(E.setBand,{...band}),'phase')){ learn('line'); closePanel(true); } }})); } }); }
 function openMixer(){ if(!E.state.song) return; let sel = null;
   openPanel({id:'mixer',section:'store',title:'Who mixes it?',icon:item('console',44),wait:true,sig:peopleSig,
-    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(5)||strip('mixer','Mixing is where it stops sounding like a stairwell. Who has the best ear?'),uses('Mixing',['pol'])]); people(b,['pol'],sel,x=>sel = x);
+    render(b,f){ if(sel&&whyNot(mus(sel))) sel = null; put(b,[U.coach(5)||strip('mixer','Mixing is where it stops sounding like a stairwell. Who has the best ear?'),uses('Mixing',['pol'])]); people(b,['pol'],sel,x=>sel = x,E.state.song.genre);
       f.append(btn('Start mixing',{cls:'big white',k:'go',why:sel?'':pickOne(),fn:()=>{ if(act(ask(E.setMixer,sel),'phase')){ learn('mixer'); closePanel(true); } }})); } }); }
 let earned = {}, titleDraft = '';
 const newTitle = () => { const g = E.state.song; return D().songTitle(g.genre,g.theme,LU.rng(Math.random()*4294967296)); };
@@ -5043,7 +5105,8 @@ function startSolo(m,i){ if(!act(ask(E.soloStart,m.id))) return; learn('solo'); 
   const cv = h('canvas.star',{'aria-hidden':'true'}), led = h('div.led',{role:'img','aria-label':'Power meter. Stay in the green.'}); for(let k=0;k<N;k++){ const f = (k+.5)/N, e = h('i',{class:f<.45?'b':f<.8?'g':'r'}); leds.push(e); led.prepend(e); }
   const time = h('i'), msg = h('p.smsg',{role:'status'},'Tap to start. Green is good. Red is your uncle at a wedding.'), tap = h('button.tap',{'data-quiet':true,'aria-label':'Tap'},h('span',null,'TAP')), sc = h('b',null,'0%');
   put(box,[h('div.beam.b1'),h('div.beam.b2'),h('div.stop1',null,h('b.sname',null,m.name),h('span.time',{'aria-label':'Time left'},time)),h('div.stage',null,led,cv,h('div.score',null,h('small',null,'In the green'),sc)),msg,tap,h('p.keys',null,'Mouse, finger or Space')]); box.hidden = false; box.className = ''; tap.focus({preventScroll:true});
-  const d = dpr(); let W = 0, Hh = 0; const size = () => { const r = at(cv); W = r.width; Hh = r.height; cv.width = W*d; cv.height = Hh*d; }; size(); addEventListener('resize',size); const g = cv.getContext('2d');
+  const d = dpr(); let W = 0, Hh = 0, mid = 0, room = 1; const size = () => { const r = at(cv), a = at(led), c = at(sc.parentNode); W = r.width; Hh = r.height; cv.width = W*d; cv.height = Hh*d;
+    const l = a.left+a.width-r.left+4, up = getComputedStyle(sc.parentNode).alignSelf==='start', e = up?W:c.left-r.left-4; mid = up?(l+e)/2:W/2; room = Math.max(40,up?e-l:2*Math.min(mid-l,e-mid)); }; /* the player and the instrument fit between the meter and the score */ size(); addEventListener('resize',size); const g = cv.getContext('2d');
   const zone = () => st.v>=.8?'r':st.v>=.45?'g':'b';
   const hit = () => { if(st.over) return; st.on = true; st.taps++; st.v = Math.min(1,st.v+.095); st.kick = 1; st.lastTap = performance.now(); const z = zone(); try{ A().solo(i,st.v); }catch(e){} sfx(z==='r'?'soloRed':'soloHit'); paint(); if(!calm()) tap.animate([{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:110}); };
   let was = -1, wz = ''; const paint = () => { const n = Math.round(st.v*N), z = zone(); if(n!==was){ leds.forEach((e,k)=>{ if((k<n)!==(k<was)||was<0) cls(e,'on',k<n); }); was = n; } if(z!==wz&&st.on){ wz = z; box.className = 'z'+z; text(msg,z==='r'?'Too hot! Time burns faster':z==='g'?'That\'s it! Hold it there':'Faster!'); } };
@@ -5053,7 +5116,7 @@ function startSolo(m,i){ if(!act(ask(E.soloStart,m.id))) return; learn('solo'); 
     setTimeout(()=>{ box.removeEventListener('pointerdown',down); removeEventListener('keydown',key,true); removeEventListener('keyup',up,true); removeEventListener('resize',size); box.hidden = true; wipe(box); solo = null; const r = ask(E.soloEnd,{hit:p}); if(r&&r.ok===false) act(r); slow(); },calm()?1100:1500); };
   const step = now => { if(solo!==st) return; requestAnimationFrame(step); const dt = Math.min(.1,(now-st.last)/1000); st.last = now; const t = now/1000;
     if(!st.over){ if(!st.on&&(st.wait-=dt)<0) st.on = true; if(st.on){ const z = zone(); st.v = Math.max(0,st.v-dt*(.40+.10*Math.sin(st.left*2.300))); st.left -= dt*(z==='r'?2.2:1); if(z==='g') st.green += dt; text(sc,Math.round(LU.clamp(st.green/5.600,0,1)*100)+'%'); time.style.transform = `scaleX(${Math.max(0,st.left/7)})`; paint(); if(st.left<=0) finish(); } }
-    st.kick *= Math.pow(.004,dt); if(!W) size(); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,Hh); const s = Math.min(Hh/122,W/108); try{ C().draw(g,m.look,{x:W/2,y:Hh-6*s,scale:s*(1+st.kick*.045),pose:'solo',t,dir:1,instrument:i,energy01:.4+st.v*.6,glow:zone()==='g'?'#3fdc8b':null}); }catch(e){} };
+    st.kick *= Math.pow(.004,dt); if(!W) size(); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,Hh); const s = Math.min(Hh/122,room/(/drums|keys|decks/.test(i)?116:96)); try{ C().draw(g,m.look,{x:mid,y:Hh-6*s,scale:s*(1+st.kick*.045),pose:'solo',t,dir:1,instrument:i,energy01:.4+st.v*.6,glow:zone()==='g'?'#3fdc8b':null}); }catch(e){} };
   requestAnimationFrame(step); }
 
 // ---------- band ----------
@@ -5071,7 +5134,7 @@ function openBand(){ openPanel({id:'band',section:'band',title:E.state.band||'Ba
 function restSpot(m){ let r = null; for(const x of (D().furniture||[]).filter(x=>E.state.items[x.id]).sort((a,b)=>b.rest-a.rest)){ r = ask(E.rest,m.id,x.id); if(r&&r.ok) return r; } return r; }
 U.openMusician = mid => { const m0 = mus(mid); if(!m0) return; openPanel({id:'mus',section:'band',title:m0.name,cls:'mus',back:openBand,sig:()=>{ const m = mus(mid); return m?[Math.floor(m.energy*2),m.st.kind,m.active,E.state.drinks,LU.STATS.map(s=>m.stats[s.id])].join():'gone'; },
   render(b,f){ const m = mus(mid); if(!m){ b.append(empty('They left the band.')); return; } const q = quirk(m.quirk), busy = ['write','play','mix','train'].includes(m.st.kind), at = place(m);
-    put(b,[h('div.mustop',null,h('div.poster',{style:`--fam:${family(m.family).color}`},full(m,150,190,m.energy<1?'tired':'idle'),h('em',null,family(m.family).name)),h('div.musr',null,h('div.eline',null,ic('bolt',22),pips(m),h('small',null,at)),h('p.goodat',null,'Best at ',goodAt(m)),statRows(m,topStat(E.state.musicians)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)))]);
+    put(b,[h('div.mustop',null,h('div.poster',{style:`--fam:${family(m.family).color}`},wall(m),full(m,150,190,m.energy<1?'tired':'idle'),kind(m)),h('div.musr',null,h('div.eline',null,ic('bolt',22),pips(m),h('small',null,at)),h('p.goodat',null,'Best at ',goodAt(m)),statRows(m,topStat(E.state.musicians)),h('p.quirk.own',null,h('b',null,family(m.family).name),' ',homeText(m)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)))]);
     const rest = m.st.kind==='rest'||m.st.kind==='jam';
     f.classList.add('acts'); put(f,[btn('Drink',{cls:'mint',icon:item('drink',28),after:h('small',null,'x'+LU.fmt(E.state.drinks)),why:E.state.drinks<1?'The fridge is empty. Win drinks with hits and challenges.':m.energy>=6.900?m.name+' is already full of energy.':'',fn:()=>{ if(act(ask(E.drink,mid),'drink')) draw(); }}),
       rest?btn('Stop',{cls:'white',fn:()=>{ if(act(ask(E.idle,mid))) draw(); }}):btn('Rest',{cls:'white',icon:item('sofa',28),why:busy?m.name+' is busy.':!m.active?m.name+' is on the bench. Bring them in first.':'',fn:()=>{ if(act(restSpot(m),'tap')) draw(); }}),
@@ -5089,8 +5152,8 @@ function openTrain(mid){ trainee = mid||trainee; if(!mus(trainee)) trainee = id(
     tick(){ const m = mus(trainee); if(m&&m.st.kind==='train'&&panel.bar){ panel.bar.style.transform = `scaleX(${1-m.st.left/m.st.total})`; text(panel.tl,secs(m.st.left)); } } }); }
 function openAudition(){ openPanel({id:'aud',section:'band',title:'Auditions',icon:item('band',44),cls:'wide',back:openBand,sig:()=>{ const a = E.state.audition; return [a?a.people?a.people.map(p=>p.id||p.name).join():'run':'none',(ask(E.adInfo)||[]).map?.(x=>x.ok).join(),a&&a.people?a.people.map(p=>E.state.coins>=p.price).join():''].join('|'); },
   render(b,f){ const a = E.state.audition; if(a&&a.people){ const mx = topStat([...E.state.musicians,...a.people]);
-      put(b,[purse(),h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=12?'The band is full. The stairs are full. Let someone go first.':E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,full(p,104,132,'idle')),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
-      f.append(btn('Pass on them',{cls:'white',fn:()=>{ if(act(ask(E.passAudition))) draw(); }})); return; }
+      put(b,[h('div.cands',null,a.people.map((p,i)=>{ const q = quirk(p.quirk), no = E.state.musicians.length>=12?'The band is full. The stairs are full. Let someone go first.':E.state.coins<p.price?`You need ${LU.fmt(p.price)} coins.`:''; return h('div.cand',{style:`--fam:${family(p.family).color}`},h('div.cpic',null,wall(p),full(p,86,108,'idle'),kind(p)),h('div.cinfo',null,h('b.cname',null,p.name),h('span.lim.up',null,'Limits add up to '+LU.fmt(E.limitOf(p))),statRows(p,mx),h('p.quirk.own',null,h('b',null,family(p.family).name),' ',homeText(p)),q&&h('p.quirk',null,h('b',null,q.name),' ',q.desc)),btn('Hire',{cls:'green',k:'h'+i,after:money('coin',p.price),why:no,fn:()=>{ const n = p.name; if(act(ask(E.hire,i),'hire')){ U.toast(n+' joined the band!','good'); E.state.audition&&E.state.audition.people?draw():openBand(); } }})); }))]);
+      f.append(purse(),btn('Pass on them',{cls:'white',fn:()=>{ if(act(ask(E.passAudition))) draw(); }})); return; }
     if(a){ put(b,[h('div.waiting',null,item('band',90),h('b',null,'Three hopefuls are on their way up the stairs'),h('span.meter',null,panel.bar = h('i')),h('p.note',null,'You can close this and get on with things. They\'ll knock.'))]); return; }
     put(b,[purse(),h('p.note',null,'Pay for an ad and three people turn up, one of them on purpose. Better ads bring people with higher limits, and so does a higher fan level.'),h('div.courses',null,ask(E.adInfo).map(x=>{ const k = typeof x.ad==='object'?x.ad:find(D().ads,x.ad); return h('div.course',{class:x.ok?'':'off'},h('div',null,h('b',null,k.name,' ',h('span.stars',{role:'img','aria-label':'Quality '+k.quality+' of 3'},[1,2,3].map(n=>h('i',{class:n<=k.quality?'on':''})))),h('p',null,k.desc),h('span.pst',null,h('span',null,ic('clock',18),k.time+' s'),h('span',null,'Limits add up to about '+LU.fmt(x.limit)))),h('div.buy',null,btn('',{cls:'white',k:'a'+k.id,aria:k.name+', '+LU.fmt(x.cost)+' coins',icon:x.cost?money('coin',x.cost):h('b',null,'Free'),why:x.ok?'':x.why||'Not right now',fn:()=>{ if(act(ask(E.audition,k.id),'buy')) draw(); }}),!x.ok&&h('small.why',null,x.why))); }))]); },
   tick(){ const a = E.state.audition; if(a&&!a.people&&panel.bar) panel.bar.style.transform = `scaleX(${1-a.left/a.total})`; } }); }
@@ -5163,14 +5226,14 @@ U.showTitle = pool => { const box = wipe($('title')); box.hidden = false; if(pan
   let rolls = 0; const secret = {13:'Thirteen Black Cats',69:'Extremely Nice',420:'The Snack Emergency'}, jokes = {13:'Thirteen clicks. How unlucky.',69:'Nice.',420:'That was 420 clicks. Drink some water.'};
   const roll = inp => { rolls++; if(secret[rolls]){ name = secret[rolls]; inp.value = name; sfx('gold'); U.toast(jokes[rolls],'good'); return true; } return false; };
   const two = () => { const mx = topStat(pool), count = h('b'), inp = h('input.field',{type:'text',maxlength:'24','aria-label':'Band name',autocomplete:'off',spellcheck:'false',enterkeyhint:'done',oninput:()=>name = inp.value}); inp.value = name;
-    const cards = pool.map((m,i)=>{ const top = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2), c = h('button.starter',{'aria-pressed':'false',style:`--fam:${family(m.family).color}`,onclick:()=>{ const at = picked.indexOf(m); if(at>=0) picked.splice(at,1); else if(picked.length<4) picked.push(m); else { sfx('error'); return U.toast('Four is all the van holds. Tap one to swap them out.','bad'); } mark(); }},h('span.sp',null,full(m,86,108,'idle')),h('b',null,m.name),h('span.minis',null,LU.STATS.map(s=>h('i',{title:s.name,class:top.includes(s)?'top':'',style:`--c:${s.color};--w:${LU.clamp(m.stats[s.id]/mx,.08,1)}`}))),h('span.pst',null,top.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),h('i.tick',null,ic('check',20))); return c; });
+    const cards = pool.map((m,i)=>{ const top = LU.STATS.slice().sort((a,c)=>m.stats[c.id]-m.stats[a.id]).slice(0,2), c = h('button.starter',{'aria-pressed':'false',style:`--fam:${family(m.family).color}`,onclick:()=>{ const at = picked.indexOf(m); if(at>=0) picked.splice(at,1); else if(picked.length<4) picked.push(m); else { sfx('error'); return U.toast('Four is all the van holds. Tap one to swap them out.','bad'); } mark(); }},h('span.sp',{title:homeText(m)},wall(m),full(m,86,108,'idle')),kind(m),h('b',null,m.name),h('span.minis',null,LU.STATS.map(s=>h('i',{title:s.name,class:top.includes(s)?'top':'',style:`--c:${s.color};--w:${LU.clamp(m.stats[s.id]/mx,.08,1)}`}))),h('span.pst',null,top.map(s=>h('span',null,stat(s.id,22),LU.fmt(m.stats[s.id])))),h('i.tick',null,ic('check',20))); return c; });
     const mode = h('div.mode',{role:'group','aria-label':'How to play'}), modes = [[true,'Story','About 6 hours'],[false,'Just play','No story, no end']].map(([v,l,t])=>{ const e = h('button',{'aria-pressed':'false',onclick:()=>{ withStory = v; modes.forEach(m=>{ cls(m.e,'on',m.v===withStory); m.e.setAttribute('aria-pressed',m.v===withStory?'true':'false'); }); }},h('b',null,l),h('small',null,t)); return {v,e}; }); put(mode,modes.map(m=>m.e)); modes[0].e.classList.add('on'); modes[0].e.setAttribute('aria-pressed','true');
     const go = btn('Move in',{cls:'big red',fn:()=>{}}); const mark = () => { cards.forEach((c,i)=>{ const on = picked.includes(pool[i]); cls(c,'on',on); c.setAttribute('aria-pressed',on?'true':'false'); }); text(count,picked.length+' of 4'); const n = picked.length===4; cls(go,'pulse',n); go.setAttribute('aria-disabled',n?'false':'true'); };
     go.onclick = e => { const nm = name.trim().replace(/\s+/g,' '); if(!nm){ sfx('error'); U.toast('Your band needs a name. It is most of the job.','bad'); inp.focus(); return; } if(picked.length<4){ sfx('error'); U.toast(`Pick ${4-picked.length} more.`,'bad'); return; } if(!LU.saves.start()){ sfx('error'); return U.toast(`There is room for ${LU.saves.max} bands. Delete one first.`,'bad'); } const r = ask(E.newGame,{band:nm,members:picked.slice(),story:withStory}); if(r&&r.ok===false) return act(r); begin(); pops.push(dealt,()=>U.openLesson(0)); };
     const auto = () => { const was = picked.map(m=>pool.indexOf(m)).sort().join(); for(let k=0;k<20;k++){ const l = pool.slice(); picked.length = 0; while(picked.length<4&&l.length) picked.push(l.splice(Math.floor(Math.random()*l.length),1)[0]); if(picked.map(m=>pool.indexOf(m)).sort().join()!==was) break; } mark(); };   // a different four every time
     put(wipe(box),[h('div.wall'),h('div.pickers',null,h('div.phead',null,h('button.round.back',{'aria-label':'Back',onclick:one},ic('back',24)),h('h2',null,'Your band')),
       h('div.namer',null,inp,h('button.round.dice',{'aria-label':'Random band name',onclick:()=>{ if(!roll(inp)){ name = D().bandName(LU.rng(Math.random()*4294967296)); inp.value = name; } }},ic('dice',30))),
-      h('div.pline',null,h('h3',null,'Pick four players '),count,btn('Pick for me',{cls:'small white',fn:()=>{ auto(); roll(inp); }})),h('div.starters',null,cards),h('div.pfoot',null,mode,go))]); mark(); };
+      h('div.pline',null,h('h3',null,'Pick four players '),count,h('small.ownnote',null,`Everyone earns ${more()} more points in their own kind of music.`),btn('Pick for me',{cls:'small white',fn:()=>{ auto(); roll(inp); }})),h('div.starters',null,cards),h('div.pfoot',null,mode,go))]); mark(); };
   one(); };
 
 // ---------- start ----------

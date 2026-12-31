@@ -76,6 +76,7 @@ def script(n):
         t=need(t,"function face(tier,size=30){","function face(tier,size=30){ return LU.pxIcons.face(tier,size,tier==null?'Not tried yet':FACES[tier]); }\nfunction face0(tier,size=30){")
         t=need(t,"return pic(c,size,size,'item'); }","return c?pic(c,c.width/dpr(),c.height/dpr(),'item'):pic(c,size,size,'item'); }")
         t=need(t,"width:size,height:size,draggable:'false'","width:LU.pxIcons.snap(size,dpr()),height:LU.pxIcons.snap(size,dpr()),draggable:'false'")
+    if n=='ui': t=need(t,"full(p,104,132,'idle')","full(p,86,108,'idle')")   # everybody at two pixels a square
     if n=='ui2': t=need(t,"row('Lilita One and Nunito','Google Fonts, SIL Open Font License 1.1')","row('Loud Pixel','Drawn square by square for this game')")
     return t
 head='''<!DOCTYPE html>

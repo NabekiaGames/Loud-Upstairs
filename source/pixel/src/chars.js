@@ -75,11 +75,33 @@ const POSES = { // hands and elbows from the middle of the shoulders, feet offse
  game:f=>({lh:[-5,10],rh:[6+(f%2),10],bob:f%2}), train:f=>({lh:f%4<2?[-10,-10]:[-10,2],rh:f%4<2?[10,-10]:[10,2],bar:1,bob:0}), cheer:f=>({lh:[-11,-14-(f%2)*2],rh:[11,-14-(f%2)*2],mood:'joy',bob:f%2?-3:0}), drag:f=>({lh:[-10,-13],rh:[10,-13],lf:[f%2?-2:0,2],rf:[f%2?0:2,2],mood:'joy',bob:0}), solo:f=>({lh:[-5,10+(f%2)*3],rh:[12,2+(f%4<2?0:3)],mood:f%8<5?'joy':'rest',lf:[-2,0],rf:[2,0],bob:f%2})
 };
 const ALIAS = {mix:'mix',write:'write'};
+// the solo screen has no room around the player, so there everybody brings the instrument along. Same measures as POSES
+const SOLO = {
+ drums:f=>{ const a = f%4<2, roll = f%12>8; return {lh:a?[-15,-7]:[-10,7],rh:a?[10,7]:[15,-8],sticks:1,mood:roll?'rest':'joy',bob:f%2,hit:a?1:-1}; },
+ keys:f=>{ const up = f%12>8; return {lh:[-8+[0,3,-3,1][f%4],10+(f%2)],rh:up?[14,-12-(f%2)*2]:[9+[3,-2,1,-3][f%4],11-(f%2)],mood:up?'joy':f%8<5?'joy':'rest',bob:f%2}; },
+ decks:f=>{ const up = f%12>7; return {lh:up?[-12,-13-(f%2)*2]:[-9,-9],rh:[11+[0,3,1,-2][f%4],11],mood:'joy',bob:f%2,spin:f}; },
+ horn:f=>({mood:f%8<5?'rest':'joy',lift:f%8<5?-2:0,lh:[5,4],rh:[9,2],lf:[-2,0],rf:[2,0],bob:f%2}),
+ vocals:f=>({lh:[-3,3],rh:f%8<4?[14,-13-(f%2)*2]:[14,-5-(f%2)*2],mic:1,sing:f%4!==3,mood:f%8<5?'joy':'rest',lf:[-2,0],rf:[2,0],bob:f%2}),
+ backing:f=>({lh:[-3,3],rh:f%4<2?[13,4]:[15,-4],mic:1,sing:f%4!==1,mood:'joy',lf:[f%4<2?-2:0,0],rf:[f%4<2?0:2,0],bob:f%2})
+};
+// drawn from the collar down to the floor (fl), in front of the body and behind the hands
+const GEAR = {
+ drums(g,fl,P){ const cym = (x,y,s)=>{ edged(g,60,60,30,20,q=>{ R(q,x,y+2,1,fl-y-3,'a'); R(q,x-2,fl-2,5,1,'a'); L(q,x-6,y-s,x+6,y+s,'y',2); R(q,x-1,y-1,3,1,'o'); }); };
+  cym(-20,-3,P.hit>0?1:0); cym(20,-5,P.hit<0?-1:0);
+  edged(g,70,50,35,5,q=>{ const drum = (x,y,w,h)=>{ R(q,x,y+1,w,h,'r'); R(q,x+w-2,y+2,2,h-1,'m'); R(q,x+1,y,w-2,1,'w'); R(q,x,y+1,w,1,'A'); R(q,x,y+h,w,1,'A'); };
+   R(q,-22,fl-9,1,9,'a'); R(q,-14,fl-9,1,9,'a'); drum(-23,fl-15,11,6); R(q,13,fl-4,1,4,'a'); R(q,21,fl-4,1,4,'a'); drum(12,fl-15,11,12); });
+  edged(g,70,50,35,5,q=>{ const c = fl-9; for(let y=-9;y<9;y++){ const w = Math.round(Math.sqrt(81-(y+.5)*(y+.5))); R(q,-w,c+y,w*2,1,'w'); } for(let y=-7;y<7;y++){ const w = Math.round(Math.sqrt(49-(y+.5)*(y+.5))); R(q,-w,c+y,w*2,1,'o'); } R(q,-2,c-4,2,7,'k'); R(q,-2,c-4,5,2,'k'); R(q,-4,c+1,4,3,'k'); });
+  edged(g,70,50,35,5,q=>{ for(const x of [-12,1]){ R(q,x,fl-25,11,7,'r'); R(q,x+9,fl-24,2,6,'m'); R(q,x,fl-25,11,1,'A'); R(q,x+1,fl-26,9,1,'w'); R(q,x,fl-19,11,1,'A'); } }); },
+ keys(g,fl){ edged(g,70,50,35,5,q=>{ L(q,-13,18,12,fl-1,'a',2); L(q,12,18,-13,fl-1,'a',2); R(q,-16,fl-2,6,2,'n'); R(q,10,fl-2,6,2,'n'); });
+  edged(g,70,50,35,5,q=>{ R(q,-21,11,42,9,'v'); R(q,-21,17,42,3,'n'); R(q,-19,11,38,5,'w'); for(let x=-17;x<19;x+=3) R(q,x,14,1,2,'A'); for(let i=0;i<12;i++) if(i%7!==2&&i%7!==6) R(q,-18+i*3,11,2,3,'k'); R(q,-18,18,2,1,'r'); R(q,-15,18,2,1,'y'); R(q,12,18,6,1,'l'); }); },
+ decks(g,fl,P){ edged(g,70,50,35,5,q=>{ R(q,-22,19,44,fl-19,'d'); R(q,-22,19,44,1,'t'); R(q,-19,22,38,fl-25,'n'); for(let i=0;i<6;i++){ const h = 1+(P.spin*(i+2)+i*3)%5; R(q,-17+i*6,fl-4-h,4,h,i>4?'r':i>2?'y':'l'); } });
+  edged(g,70,50,35,5,q=>{ R(q,-23,11,46,8,'A'); R(q,-23,17,46,2,'a'); for(const x of [-13,13]){ R(q,x-7,12,14,5,'k'); R(q,x-8,13,16,3,'k'); R(q,x-2,13,4,3,x<0?'o':'p'); const s = P.spin%4; R(q,x+[-6,-1,5,0][s],[14,12,14,16][s],2,1,'A'); } R(q,-3,12,6,6,'n'); R(q,-2,13,1,2,'l'); R(q,0,14,1,2,'y'); R(q,2,13,1,2,'r'); }); }
+};
 function guitar(q,l,bass,x,y,f){ const c = near(l.top.c), pick = 'oryblgpv'[l.id%8], b = pick===c?(c==='y'?'r':'y'):pick, d = dk(b), up = bass?0:0; // body at x,y, neck up and to the right
   edged(q,64,50,20,30,g=>{ const n = bass?21:17; L(g,4,-2,n,-10-(bass?1:0),'d',2); L(g,4,-1,n,-9,'t',1); R(g,n,-13-(bass?1:0),5,4,bass?b:'w'); R(g,n+1,-14,1,1,'A'); R(g,n+3,-14,1,1,'A'); const s = l.id%4; R(g,-6,-4,11,9,b); R(g,-7,-3,13,7,b); if(s===0){ g.clearRect(-1,-4,3,2); } if(s===1){ R(g,3,-6,4,3,b); R(g,-6,-6,3,3,b); } if(s===2){ R(g,-9,-6,5,4,b); R(g,-9,3,5,4,b); g.clearRect(-9,-1,2,3); } R(g,-6,4,11,1,d); R(g,3,1,3,4,d); R(g,-4,-1,6,4,'w'); R(g,-3,0,1,2,'k'); R(g,0,0,1,2,'k'); R(g,-6,-3,3,1,lt(b)); }); }
 function horn(q,f){ edged(q,50,40,10,20,g=>{ L(g,0,0,14,3,'y',2); R(g,13,-1,3,8,'y'); R(g,16,-3,3,12,'y'); R(g,17,-2,1,10,'o'); R(g,4,3,8,4,'y'); g.clearRect(6,4,4,2); R(g,5,-1-(f%2),1,2,'A'); R(g,8,0-(f%3===1),1,2,'A'); R(g,11,1,1,2,'A'); R(g,0,0,1,2,'A'); }); }
 function paint(g,l,pose,f,dir,o={}){ // feet at 0,0
-  l = good(l); const {sk} = headOf(l), sd = dk(sk), P = (POSES[pose]||POSES.idle)(f), W = {'0.9':12,'1':14,'1.1':16,'1.12':16,'1.2':16}[String(l.bw)]||14, legH = 13+(l.lg||0), sit = P.sit||0, top = TOP[l.top.s]||TOP.tee, ca = near(l.top.c), cb0 = near(l.top.c2), cb = cb0===ca?lt(ca):cb0, bob = P.bob||0;
+  l = good(l); const {sk} = headOf(l), sd = dk(sk), P = (pose==='solo'&&SOLO[o.instrument]||POSES[pose]||POSES.idle)(f), W = {'0.9':12,'1':14,'1.1':16,'1.12':16,'1.2':16}[String(l.bw)]||14, legH = 13+(l.lg||0), sit = P.sit||0, top = TOP[l.top.s]||TOP.tee, ca = near(l.top.c), cb0 = near(l.top.c2), cb = cb0===ca?lt(ca):cb0, bob = P.bob||0;
   const hip = sit===2?-7:sit===3?-2:sit===1?-10:-3-legH, sh = hip-15+(bob>0&&!sit?0:0), body = bob<0?bob:0, sy = sh+(bob>0?1:0)+body, hx = -7, hy = sy-13+(P.head||0)-(bob>0&&!sit?0:0), low = near(l.legs.c), lc2 = near(l.legs.c2), ls = l.legs.s, shoe = near(l.shoes.c), sc = shoe===low?lt(shoe):shoe, inst = o.instrument;
   const mood = P.mood||o.mood||'happy', H = drawHead.bind(null); let headFront;
   g.save(); g.translate(hx,hy); headFront = drawHead(g,l,0,0,{dir,mood,shut:o.blink,sing:P.sing}).front; g.restore();
@@ -89,18 +111,19 @@ function paint(g,l,pose,f,dir,o={}){ // feet at 0,0
   const sleeve = top[0], sl = top[2]==='c2'?cb:top[2]==='w'?'w':ca, glove = l.gloves?near(l.gloves):sk;
   const arm = (side,h) => { const sx = side*(W/2-1), ex = side*(W/2+3)+(Math.abs(h[0])>11?side:0), hxx = h[0], up = h[1]<0, ey = up?2:7, SX = sx-1, col = sleeve?sl:sk; edged(g,60,60,30,34+0,q=>{ q.translate(0,0); const y0 = 1; const seg = (a,b,c,d,k)=>L(q,a,b,c,d,k,3); seg(SX,y0,ex-1,ey,col); const k2 = sleeve===2||sleeve===3?sl:sk; seg(ex-1,ey,hxx-1,h[1],k2); if(sleeve===1){ seg(SX,y0,Math.round((SX+ex-1)/2),Math.round((y0+ey)/2),sl); } if(top[2]==='stripe') L(q,SX+(side<0?0:2),y0,ex-1+(side<0?0:2),ey,cb,1); if(side>0&&k2!==sk) R(q,ex+1,ey,1,3,dk(k2)); R(q,hxx-2,h[1]-1,4,4,glove); }); };
   const at = fn => { g.save(); g.translate(0,sy); fn(); g.restore(); };
-  const inHand = /^(play|solo)$/.test(pose), gt = inHand&&/guitar|bass/.test(inst||'guitar'), hn = inHand&&inst==='horn', soloOther = pose==='solo'&&inst&&!/guitar|bass|horn/.test(inst);
+  const inHand = /^(play|solo)$/.test(pose), gt = inHand&&/guitar|bass/.test(inst||'guitar'), hn = inHand&&inst==='horn', gear = pose==='solo'&&GEAR[inst];
   if(!gt&&!hn) at(()=>{ if(P.lh[1]<0) arm(-1,P.lh); if(P.rh[1]<0) arm(1,P.rh); });
   // torso
   at(()=>edged(g,50,50,25,12,q=>{ q.save(); q.translate(-W/2,0); R(q,W/2-3,-2,6,3,sd); R(q,1,0,W-2,1,ca); R(q,0,1,W,14,ca); if(sleeve===3){ R(q,-3,3,W+6,12,ca); R(q,-2,1,W+4,2,ca); } R(q,W-2,2,2,13,dk(ca)); const real = q.fillRect.bind(q), sub = k=>k==='skin'?sk:k; if(top[1]){ const w = {skin:sk}; const old = C.skin; C.skin = C[sk]; top[1](q,W,ca,cb); if(old===undefined) delete C.skin; else C.skin = old; } if(PLAIN.test(l.top.s)&&l.top.s!=='sweater'){ const p = Object.values(PRINT)[(l.id>>3)%6].split('\n'); p.forEach((r,j)=>{ for(let i=0;i<3;i++) if(r[i]==='#') R(q,W/2-3+i*2,5+j*2,2,2,cb); }); }
     if(!/dress|tunic|poncho|dotapron|overalls/.test(l.top.s)&&sit!==3) R(q,1,14,W-2,1,'k'); const nk = l.neck; if(nk){ const c = near(nk.c), m = W/2; if(nk.s==='tie'){ R(q,m-1,1,2,8,c); R(q,m-2,6,4,2,c); } else if(nk.s==='bowtie'){ R(q,m-4,0,3,3,c); R(q,m+1,0,3,3,c); R(q,m-1,1,2,1,dk(c)); } else if(nk.s==='scarf'||nk.s==='boa'){ R(q,m-5,-1,10,3,c); R(q,m+1,2,3,7,c); R(q,m-5,1,10,1,dk(c)); } else if(nk.s==='bandana'){ R(q,m-4,0,8,2,c); R(q,m-2,2,4,2,c); R(q,m-1,4,2,1,c); } else if(nk.s==='choker') R(q,m-3,-1,6,1,c); else { R(q,m-4,1,1,2,'y'); R(q,m+3,1,1,2,'y'); R(q,m-3,3,1,1,'y'); R(q,m+2,3,1,1,'y'); R(q,m-2,4,4,1,nk.s==='beads'?c:'y'); } } q.restore(); }));
   // head over the collar
   g.save(); g.translate(hx,hy); edged(g,60,60,22,22,headFront); g.restore();
+  if(gear){ g.save(); g.translate(0,sh); gear(g,-sh,P); g.restore(); } /* stays put while the player bounces */
   at(()=>{ if(gt){ arm(1,P.rh); guitar(g,l,inst==='bass',-3,12,f); g.save(); g.translate(-3,12); g.restore(); }
-    else if(hn){ arm(1,[9,2]); arm(-1,[5,4]); g.save(); g.translate(2,-3); horn(g,f); g.restore(); }
+    else if(hn){ arm(1,[9,2+(P.lift||0)]); arm(-1,[5,4+(P.lift||0)]); g.save(); g.translate(2,-3+(P.lift||0)); horn(g,f); g.restore(); }
     else { if(P.lh[1]>=0) arm(-1,P.lh); if(P.rh[1]>=0) arm(1,P.rh); }
     if(P.sticks){ L(g,P.lh[0]-1,P.lh[1],P.lh[0]-1+(P.lh[1]<0?4:-6),P.lh[1]-(P.lh[1]<0?9:-2),'t'); L(g,P.rh[0]+1,P.rh[1],P.rh[0]+(P.rh[1]<0?-3:7),P.rh[1]-(P.rh[1]<0?9:-2),'t'); }
-    if(P.mic||(soloOther&&/vocals|backing/.test(inst))) edged(g,20,20,10,10,q=>{ R(q,-3,-2,3,3,'a'); R(q,-3,-2,1,1,'w'); R(q,-1,1,2,3,'n'); });
+    if(P.mic) edged(g,20,20,10,10,q=>{ R(q,-3,-2,3,3,'a'); R(q,-3,-2,1,1,'w'); R(q,-1,1,2,3,'n'); });
     if(P.pen) L(g,P.rh[0],P.rh[1],P.rh[0]+3,P.rh[1]-5,'y'); if(P.bar){ const y = P.lh[1]; edged(g,60,20,30,10+0,q=>{ q.translate(0,0); R(q,-20,y+1>9?1:0,0,0,'a'); }); R(g,-19,y,38,2,'A'); R(g,-22,y-4,3,10,'n'); R(g,-19,y-3,2,8,'r'); R(g,19,y-4,3,10,'n'); R(g,17,y-3,2,8,'r'); } });
   if(gt) at(()=>{ g.save(); arm(-1,[P.lh[0]+0,P.lh[1]]); edged(g,20,20,10,10,q=>{}); R(g,P.rh[0]-1,P.rh[1]-1,4,4,'k'); R(g,P.rh[0],P.rh[1],3,2,glove); g.restore(); });
   if(o.blinkSweat) R(g,10,hy+4,2,3,'c');

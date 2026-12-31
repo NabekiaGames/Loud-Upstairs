@@ -30,7 +30,7 @@
 .tseg em{font-weight:400;text-shadow:0 2px 0 var(--ink)}#game .gcard,#game .tcard{background:var(--c)!important}#game .tcard{background:#f4efdc!important}#game .gcard.shut,#game .tcard.shut{background:#1b1b2a80!important}
 @container (max-width:700px){#hud .chip b{font-size:15px}.nb span{font-size:15px!important}.nb{padding:0 1px 7px!important}#game .logo{font-size:min(15cqw,12cqh)}}
 @container (max-width:400px){.nb span{letter-spacing:-.5px}}
-.cpic{height:112px}
+@container (min-width:701px){.cpic{height:112px}.cand .cinfo{gap:3px}.cand .quirk{line-height:1.15}}
 .quest canvas,#hud .quest canvas{margin:0}
 
 /* phones: lift the pictures so the words under them can be read */
@@ -42,3 +42,5 @@
 #game :is(.bubble,.toast,.sctext,.coach p,.tourcard p,.dotsay p){font-size:20px;line-height:1.25}
 @container (max-width:480px) and (max-height:600px){#game#game :is(.bubble,.toast){font-size:15px;line-height:1.2}}
 @container (min-width:701px) and (min-height:560px){.nb canvas{top:-22px}}
+/* genre wallpaper: one square of the sign is two pixels */
+.paper{background-size:72px 72px;image-rendering:pixelated}#game :is(.kind,.home){border-radius:0}

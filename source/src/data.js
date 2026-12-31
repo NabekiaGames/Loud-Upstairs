@@ -570,6 +570,7 @@ const tips = [
   'Hot genres bring in more fans. Check what is hot before you start, then deny that you checked.',
   'Low energy means fewer points. A nap is a production technique.',
   'A drink fills up one musician right away. Earn them from top 10 songs, new levels and challenges.',
+  'Everybody has their own kind of music. Country singers earn more points in Country songs, rockers in Rock songs, and so on.',
   'Your writer sets the Lyrics and Creativity. Pick someone who argues with crosswords.',
   'Your mixer adds Polish at the end. Somebody who irons their socks can save a messy song.',
   'Better instruments give more points. Upgrade the ones you use the most.',

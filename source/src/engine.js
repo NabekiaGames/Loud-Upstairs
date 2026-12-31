@@ -8,6 +8,7 @@ const SIDS = LU.STATS.map(s=>s.id);
 const B = {
   bars:7, idle:.1, writeT:10, recT:20, mixT:8, jamT:3.5, jamInsp:5, jamUp:1,   // each round of jamming: seconds, inspiration, and points in every skill the instrument uses
   soloCost:30,
+  home:1.25,   // more points in songs of a musician's own kind of music: writing, playing, solos and mixing
   gapW:.8, gapP:1.45, gapM:.65,          // seconds between points
   pop:.2, gold:.05, goldX:3,             // size of one point pop per stat point
   slot:[1.15,1.1,1.05,1,.85,.75],        // how much each slot of a genre matters
@@ -61,7 +62,8 @@ const lvlOf = m => Math.max(1,1+Math.floor((Math.sqrt(strength(m))-1)*12));
 const quirk = m => { const q = by('quirks',m.quirk); return q&&q.effect||{}; };
 const qmul = (m,key) => { const e = quirk(m), v = typeof e[key]==='number' ? e[key] : e[key] ? e.mul : 1; return v>0 ? v : 1; };   // {rest:1.4} or {stat:'lyr',mul:1.15}
 const statMul = (m,s) => quirk(m).stat===s ? qmul(m,'stat') : 1;
-const famMul = (m,g) => { const G = genre(g); return G && quirk(m).family===G.family ? qmul(m,'family') : 1; };
+const atHome = (m,g) => { const G = genre(g); return !!(G&&m&&m.family===G.family); };   // the genre is their own kind of music
+const famMul = (m,g) => { const G = genre(g); return (atHome(m,g)?B.home:1)*(G && quirk(m).family===G.family ? qmul(m,'family') : 1); };
 const useOf = (m,bars) => bars*qmul(m,'energyUse');
 const free = m => m.active && !JOBS[m.st.kind] && m.st.kind!=='train';
 const able = (m,bars=1) => free(m) && m.energy>=bars-1e-9;
@@ -677,7 +679,7 @@ function tick(dt){
   while(dt>1e-9&&!E.paused){ const d = Math.min(h,dt); step(d); dt -= d; }
 }
 
-const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,load,serialize,tick,
+const E = LU.engine = {on,emit,get state(){ return S; },paused:false,newGame,starterPool,atHome,home:B.home,load,serialize,tick,
   storyInfo,storyPay,scene,nextScene,sceneDone,labelInfo,limitOf:capSum,
   startSong,setWriter,setBand,setMixer,release,scrapSong,bestWriter,bestBand,bestMixer,canSolo,soloStart,soloEnd,
   jam,instrSkills,rest,idle,drink,train,courseInfo,audition,adInfo,hire,passAudition,letGo,setActive,shop,buy,claim,

@@ -516,3 +516,17 @@ LU.pxIcons.ui = (n,size=20) => span('ic',snap(size*.92),svg(P[n]||P.check));
 LU.pxIcons.face = (tier,size,label) => { const u = tier==null, f = u?C.A:[C.r,C.c,C.l,C.y][tier], ring = 'M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1h-6v-1h-2v-1h-1v-2h-1v-6h1v-2h1v-1h2z', fill = 'M4 1h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1v-6h1v-2h2z'; return span('face',Math.round(size/14)*14||14,svg(FACE[u?4:tier],2,`<path d="${ring}" fill="${C.k}"/><path d="${fill}" fill="${f}"/>`),label); };
 LU.pxIcons.snap = (size,d) => 16*Math.max(1,Math.round(size*d/16+.12))/d;
 })();
+// the sign of each kind of music, printed as wallpaper behind the people who play it
+(function(){
+const LU = globalThis.LU, {C,cv,near,dk} = LU.px, SIGN = {
+ rock:'......xxx.. .....xxx... ....xxx.... ...xxx..... ..xxx...... .xxxxxxxx.. xxxxxxxx... ....xxx.... ...xxx..... ..xxx...... .xx........ x..........',
+ metal:'..xxxxxxx.. .xxxxxxxxx. xxxxxxxxxxx xxxxxxxxxxx xx...x...xx xx...x...xx xx...x...xx xxxxx.xxxxx .xxxx.xxxx. ..xxxxxxx.. ..x.x.x.x.. ..x.x.x.x..',
+ punk:'xx.......xx xxx.....xxx .xxx...xxx. ..xxx.xxx.. ...xxxxx... ....xxx.... ...xxxxx... ..xxx.xxx.. .xxx...xxx. xxx.....xxx xx.......xx ...........',
+ pop:'..xx...xx.. .xxxx.xxxx. xxxxxxxxxxx xx.xxxxxxxx x.xxxxxxxxx xxxxxxxxxxx .xxxxxxxxx. ..xxxxxxx.. ...xxxxx... ....xxx.... .....x..... ...........',
+ electronic:'......xx... ......xx... ...xx.xx... ...xx.xx... ...xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx xx.xx.xx.xx ...........',
+ urban:'...xxxxx... .xxxxxxxxx. .xxxxxxx.x. xxxx...xx.x xxx.....xxx xxx..x..xxx xxx.....xxx x.xx...xxxx .x.xxxxxxx. .xxxxxxxxx. ...xxxxx... ...........',
+ country:'....x.x.... ...xxxxx... ...xxxxx... ...xxxxx... ...xxxxx... ........... x..xxxxx..x xx.xxxxx.xx xxxxxxxxxxx .xxxxxxxxx. ...xxxxx... ...........',
+ world:'.....x..... .x...x...x. ..x.....x.. ....xxx.... ...xxxxx... xx.xxxxx.xx ...xxxxx... ....xxx.... ..x.....x.. .x...x...x. .....x..... ...........',
+ jazz:'...xxxxxxxx ...xxxxxxxx ...xx....xx ...xx....xx ...xx....xx ...xx....xx ...xx....xx .xxxx..xxxx xxxxx.xxxxx xxxxx.xxxxx .xxx...xxx. ...........'};
+LU.pxIcons.paper = (id,color) => { const c = cv(36,36), g = c.getContext('2d'), k = near(color), d = dk(k); g.fillStyle = C[d===k?'k':d]; const print = (x,y) => (SIGN[id]||SIGN.pop).split(' ').forEach((r,j)=>{ for(let i=0;i<r.length;i++) if(r[i]==='x') g.fillRect(x+i,y+j,1,1); }); print(3,3); print(21,21); return `url(${c.toDataURL()})`; };
+})();
